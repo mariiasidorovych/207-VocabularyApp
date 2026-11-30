@@ -26,7 +26,8 @@ public class AnalyticsPresenter implements AnalyticsOutputBoundary {
                 savedWords,
                 quizzesTaken,
                 accuracy,
-                outputData.getInsight()
+                outputData.getInsight(),
+                outputData.getProgressPoints()
         );
     }
 }
