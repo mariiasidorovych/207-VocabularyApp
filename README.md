@@ -74,14 +74,18 @@ Main success scenario:
 ## Minimal Viable Product (MVP)
 | Team Member | MVP Use Case |
 |-------------|--------------|
-| Maria Sidorovych | UC1 — Discover and Save Vocabulary
+| Maria Sidorovych| UC1 — Discover and Save Vocabulary
 | Zihan Chen | UC2 — Flashcard Study
 | Edvart Kjoell | UC3 — Vocabulary Quiz
 | Maria Sidorovych | UC4 — Adaptive Review
 ---
 ## Entities
 ### Entity 1
+**Word** - Represents a word and the meaning of it 
+
 ### Entity 2
+**Deck** - Represents a deck of flashcards (primarily a place to store words and operate them as a collection)
+### Entity 3
 (Add additional entities as needed.)
 ---
 ## API Usage
