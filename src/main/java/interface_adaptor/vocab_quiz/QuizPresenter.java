@@ -1,4 +1,4 @@
-package interface_adaptor.flashcard.vocab_quiz;
+package interface_adaptor.vocab_quiz;
 
 import use_case.vocab_quiz.QuizOutputBoundary;
 import use_case.vocab_quiz.QuizOutputData;

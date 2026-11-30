@@ -1,6 +1,6 @@
 public class basicView{
     public static void main(String[] args) {
-        print("Not implemented")
+        print("Not implemented");
         //TODO: implement this class
     }
 }
