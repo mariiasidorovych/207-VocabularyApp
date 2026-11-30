@@ -15,4 +15,10 @@ java {
 
 application {
     mainClass = 'app.Main'
+
+
+    dependencies {
+        implementation 'com.google.code.gson:gson:2.15.0'
+    }
+
 }
