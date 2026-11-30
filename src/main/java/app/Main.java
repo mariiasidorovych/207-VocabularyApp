@@ -1,7 +1,18 @@
 package app;
 
+import entity.QuizResult;
+import interface_adaptor.learning_analytics.AnalyticsController;
+import interface_adaptor.learning_analytics.AnalyticsPresenter;
+import interface_adaptor.learning_analytics.AnalyticsViewModel;
+import use_case.learning_analytics.AnalyticsDataAccessInterface;
+import use_case.learning_analytics.AnalyticsInteractor;
+import view.AnalyticsView;
+
 import javax.swing.*;
-        import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Font;
+import java.util.Collections;
+import java.util.List;
 
 public class Main {
 
@@ -26,12 +37,54 @@ public class Main {
         tabs.addTab("Quiz",
                 createPanel("Vocabulary Quiz"));
 
-        tabs.addTab("Analytics",
-                createPanel("Learning Analytics Dashboard"));
+        // Temporary data source until shared storage is connected
+        AnalyticsDataAccessInterface analyticsDataAccess =
+                new AnalyticsDataAccessInterface() {
+                    @Override
+                    public List<QuizResult> getQuizResults() {
+                        return Collections.emptyList();
+                    }
+
+                    @Override
+                    public int getSavedWordCount() {
+                        return 0;
+                    }
+                };
+
+        AnalyticsViewModel analyticsViewModel =
+                new AnalyticsViewModel();
+
+        AnalyticsPresenter analyticsPresenter =
+                new AnalyticsPresenter(analyticsViewModel);
+
+        AnalyticsInteractor analyticsInteractor =
+                new AnalyticsInteractor(
+                        analyticsDataAccess,
+                        analyticsPresenter
+                );
+
+        AnalyticsController analyticsController =
+                new AnalyticsController(analyticsInteractor);
+
+        AnalyticsView analyticsView =
+                new AnalyticsView(
+                        analyticsController,
+                        analyticsViewModel
+                );
+
+        tabs.addTab("Analytics", analyticsView);
+
+        tabs.addChangeListener(event -> {
+            if (tabs.getSelectedComponent() == analyticsView) {
+                analyticsController.execute();
+            }
+        });
 
         frame.add(tabs);
         frame.setVisible(true);
     }
+
+
 
     private static JPanel createPanel(String heading) {
         JPanel panel = new JPanel(new BorderLayout());
