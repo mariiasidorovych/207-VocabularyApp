@@ -2,25 +2,25 @@ package app;
 
 import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
+import entity.QuizResult;
+import interface_adaptor.learning_analytics.AnalyticsController;
+import interface_adaptor.learning_analytics.AnalyticsPresenter;
+import interface_adaptor.learning_analytics.AnalyticsViewModel;
 import interface_adaptor.save_vocab.VocabController;
-import use_case.save_vocab.VocabInteractor;
-import view.DiscoverView;
-import data_access.JsonSavedVocabularyDataAccessObject;
+import use_case.learning_analytics.AnalyticsDataAccessInterface;
+import use_case.learning_analytics.AnalyticsInteractor;
 import use_case.save_vocab.SavedVocabularyDataAccessInterface;
+import use_case.save_vocab.VocabInteractor;
+import view.AnalyticsView;
+import view.DiscoverView;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import javax.swing.plaf.FontUIResource;
+import java.awt.*;
+import java.util.Collections;
+import java.util.List;
 
 public class Main {
-
-    private static final Color SIDEBAR = new Color(33, 23, 45);
-    private static final Color CREAM = new Color(247, 242, 240);
-    private static final Color INK = new Color(48, 36, 51);
-    private static final Color LAVENDER = new Color(206, 128, 122);
 
     public static void main(String[] args) {
         applyGeorgiaFont();
@@ -51,340 +51,93 @@ public class Main {
         frame.setMinimumSize(new Dimension(980, 650));
         frame.setLocationRelativeTo(null);
 
-        // Keep the existing working UC1 connections
+        // UC1: Dictionary API and persistent saved vocabulary
         DictionaryApiDataAccessObject dictionary =
                 new DictionaryApiDataAccessObject();
 
         SavedVocabularyDataAccessInterface savedVocabulary =
                 new JsonSavedVocabularyDataAccessObject();
 
-        VocabInteractor interactor =
+        VocabInteractor vocabInteractor =
                 new VocabInteractor(dictionary, savedVocabulary);
 
-        VocabController controller =
-                new VocabController(interactor);
+        VocabController vocabController =
+                new VocabController(vocabInteractor);
 
-        // Page switching
-        CardLayout cardLayout = new CardLayout();
-        JPanel pagesPanel = new JPanel(cardLayout);
+        // Main application pages
+        JTabbedPane tabs = new JTabbedPane();
 
-        pagesPanel.add(new DiscoverView(controller), "Discover");
-        pagesPanel.add(
-                createPlaceholder("Flashcard Study"), "Flashcards"
-        );
-        pagesPanel.add(
-                createPlaceholder("Vocabulary Quiz"), "Quiz"
-        );
-        pagesPanel.add(
-                createPlaceholder("Learning Analytics"), "Analytics"
-        );
+        // UC1: Real Discover screen
+        tabs.addTab("Discover", new DiscoverView(vocabController));
 
-        // Main layout
-        JPanel application = new JPanel(new BorderLayout());
+        // Existing placeholders until these views are connected
+        tabs.addTab("Flashcards", createPanel("Flashcard Study"));
+        tabs.addTab("Quiz", createPanel("Vocabulary Quiz"));
 
-        application.add(
-                createSidebar(cardLayout, pagesPanel),
-                BorderLayout.WEST
-        );
+        // UC4: Analytics data access
+        AnalyticsDataAccessInterface analyticsDataAccess =
+                new AnalyticsDataAccessInterface() {
 
-        JPanel rightSide = new JPanel(new BorderLayout());
-        rightSide.setBackground(CREAM);
+                    @Override
+                    public List<QuizResult> getQuizResults() {
+                        return Collections.emptyList();
+                    }
 
-        JPanel topBar = new JPanel(new BorderLayout());
-        topBar.setBackground(new Color(255, 252, 248));
-        topBar.setBorder(new EmptyBorder(20, 32, 20, 32));
+                    @Override
+                    public int getSavedWordCount() {
+                        return savedVocabulary.getSavedWords().size();
+                    }
+                };
 
-        JLabel topLabel = new JLabel("YOUR LEARNING SPACE");
-        topLabel.setFont(
-                new Font("Georgia", Font.BOLD, 12)
-        );
-        topLabel.setForeground(new Color(122, 112, 134));
+        // UC4: Analytics Clean Architecture connections
+        AnalyticsViewModel analyticsViewModel =
+                new AnalyticsViewModel();
 
-        JLabel topRight = new JLabel(
-                "DISCOVER  /  SAVE  /  PRACTICE"
-        );
-        topRight.setFont(
-                new Font("Georgia", Font.PLAIN, 12)
-        );
-        topRight.setForeground(new Color(130, 120, 140));
+        AnalyticsPresenter analyticsPresenter =
+                new AnalyticsPresenter(analyticsViewModel);
 
-        topBar.add(topLabel, BorderLayout.WEST);
-        topBar.add(topRight, BorderLayout.EAST);
+        AnalyticsInteractor analyticsInteractor =
+                new AnalyticsInteractor(
+                        analyticsDataAccess,
+                        analyticsPresenter
+                );
 
-        rightSide.add(topBar, BorderLayout.NORTH);
-        rightSide.add(pagesPanel, BorderLayout.CENTER);
+        AnalyticsController analyticsController =
+                new AnalyticsController(analyticsInteractor);
 
-        application.add(rightSide, BorderLayout.CENTER);
+        AnalyticsView analyticsView =
+                new AnalyticsView(
+                        analyticsController,
+                        analyticsViewModel
+                );
 
-        frame.setContentPane(application);
+        tabs.addTab("Analytics", analyticsView);
+
+        // Refresh Analytics when selected
+        tabs.addChangeListener(event -> {
+            if (tabs.getSelectedComponent() == analyticsView) {
+                analyticsController.execute();
+            }
+        });
+
+        // Keep the shared purple sidebar from main
+        frame.setContentPane(new SidebarShell(tabs));
+
+        // Start on Discover
+        tabs.setSelectedIndex(0);
+
         frame.setVisible(true);
     }
 
-    private static JPanel createSidebar(
-            CardLayout cardLayout,
-            JPanel pagesPanel) {
-
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setBackground(SIDEBAR);
-        sidebar.setPreferredSize(new Dimension(290, 0));
-        sidebar.setBorder(new EmptyBorder(32, 20, 28, 20));
-
-        // Brand / logo
-        JPanel brand = new JPanel(new BorderLayout(12, 0));
-        brand.setOpaque(false);
-
-        brand.add(new LogoTile(), BorderLayout.WEST);
-
-        JPanel brandText = new JPanel();
-        brandText.setOpaque(false);
-        brandText.setLayout(
-                new BoxLayout(brandText, BoxLayout.Y_AXIS)
-        );
-
-        JLabel name = new JLabel("VocabularyApp");
-        name.setForeground(Color.WHITE);
-        name.setFont(new Font("Georgia", Font.BOLD, 19));
-
-        JLabel tagline = new JLabel("Learn something new.");
-        tagline.setForeground(new Color(184, 174, 203));
-        tagline.setFont(new Font("Georgia", Font.PLAIN, 12));
-
-        brandText.add(name);
-        brandText.add(Box.createVerticalStrut(5));
-        brandText.add(tagline);
-
-        brand.add(brandText, BorderLayout.CENTER);
-
-        // Navigation
-        JPanel navigation = new JPanel();
-        navigation.setOpaque(false);
-        navigation.setLayout(
-                new BoxLayout(navigation, BoxLayout.Y_AXIS)
-        );
-
-        JLabel sectionTitle = new JLabel("WORKSPACE");
-        sectionTitle.setFont(
-                new Font("Georgia", Font.BOLD, 11)
-        );
-        sectionTitle.setForeground(new Color(156, 143, 181));
-        sectionTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        navigation.add(sectionTitle);
-        navigation.add(Box.createVerticalStrut(18));
-
-        String[] pageNames = {
-                "Discover", "Flashcards", "Quiz", "Analytics"
-        };
-
-        SidebarButton[] buttons =
-                new SidebarButton[pageNames.length];
-
-        for (int i = 0; i < pageNames.length; i++) {
-            SidebarButton button =
-                    new SidebarButton(pageNames[i]);
-
-            button.setAlignmentX(Component.LEFT_ALIGNMENT);
-            button.setMaximumSize(
-                    new Dimension(Integer.MAX_VALUE, 57)
-            );
-
-            buttons[i] = button;
-            navigation.add(button);
-            navigation.add(Box.createVerticalStrut(10));
-        }
-
-        for (int i = 0; i < buttons.length; i++) {
-            final int selected = i;
-
-            buttons[i].addActionListener(event -> {
-                cardLayout.show(
-                        pagesPanel, pageNames[selected]
-                );
-
-                for (int j = 0; j < buttons.length; j++) {
-                    buttons[j].setActive(j == selected);
-                }
-            });
-        }
-
-        buttons[0].setActive(true);
-
-        JPanel navigationContainer =
-                new JPanel(new BorderLayout());
-        navigationContainer.setOpaque(false);
-        navigationContainer.setBorder(
-                new EmptyBorder(65, 0, 0, 0)
-        );
-        navigationContainer.add(navigation, BorderLayout.NORTH);
-
-        // Footer
-        JLabel footer = new JLabel(
-                "<html>BUILD YOUR VOCABULARY<br>"
-                        + "<span style='color:#BEB3D0;'>"
-                        + "One word at a time.</span></html>"
-        );
-        footer.setFont(
-                new Font("Georgia", Font.PLAIN, 12)
-        );
-        footer.setForeground(LAVENDER);
-
-        sidebar.add(brand, BorderLayout.NORTH);
-        sidebar.add(navigationContainer, BorderLayout.CENTER);
-        sidebar.add(footer, BorderLayout.SOUTH);
-
-        return sidebar;
-    }
-
-    private static JPanel createPlaceholder(String text) {
+    private static JPanel createPanel(String heading) {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(CREAM);
+        panel.setBackground(new Color(250, 247, 251));
 
-        JLabel label = new JLabel(text);
-        label.setForeground(INK);
-        label.setFont(
-                new Font("Georgia", Font.BOLD, 28)
-        );
+        JLabel label = new JLabel(heading);
+        label.setFont(new Font("Georgia", Font.BOLD, 28));
+        label.setForeground(new Color(35, 27, 46));
 
         panel.add(label);
         return panel;
-    }
-
-    private static class LogoTile extends JComponent {
-
-        LogoTile() {
-            setPreferredSize(new Dimension(52, 52));
-        }
-
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            Graphics2D g = (Graphics2D) graphics.create();
-
-            g.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-            );
-
-            // Purple-to-burgundy background
-            g.setPaint(new GradientPaint(
-                    0, 0, new Color(105, 65, 111),
-                    52, 52, new Color(161, 75, 91)
-            ));
-            g.fillRoundRect(0, 0, 52, 52, 16, 16);
-
-            // Back vocabulary card
-            g.setColor(new Color(222, 198, 215));
-            g.fillRoundRect(11, 11, 25, 29, 6, 6);
-
-            // Front vocabulary card
-            g.setColor(new Color(255, 249, 242));
-            g.fillRoundRect(17, 15, 25, 29, 6, 6);
-
-            // Two lines representing a vocabulary definition
-            g.setColor(new Color(99, 65, 105));
-            g.setStroke(new BasicStroke(2.2f));
-            g.drawLine(22, 25, 36, 25);
-            g.drawLine(22, 32, 32, 32);
-
-            // Small coral accent
-            g.setColor(new Color(228, 135, 118));
-            g.fillOval(35, 10, 9, 9);
-
-            g.dispose();
-        }
-    }
-
-    // Matte navigation button with a soft selected state
-    private static class SidebarButton extends JButton {
-
-        private boolean active = false;
-        private boolean hovered = false;
-
-        SidebarButton(String text) {
-            super(text);
-
-            setHorizontalAlignment(SwingConstants.LEFT);
-            setFont(new Font("Georgia", Font.BOLD, 16));
-            setForeground(new Color(198, 189, 216));
-
-            setBorder(new EmptyBorder(17, 43, 17, 12));
-            setFocusPainted(false);
-            setBorderPainted(false);
-            setContentAreaFilled(false);
-            setOpaque(false);
-
-            setCursor(
-                    Cursor.getPredefinedCursor(
-                            Cursor.HAND_CURSOR
-                    )
-            );
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    hovered = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hovered = false;
-                    repaint();
-                }
-            });
-        }
-
-        void setActive(boolean value) {
-            active = value;
-            setForeground(
-                    active ? Color.WHITE
-                            : new Color(198, 189, 216)
-            );
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics graphics) {
-            Graphics2D g = (Graphics2D) graphics.create();
-
-            g.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-            );
-
-            if (active || hovered) {
-                g.setColor(
-                        active
-                                ? new Color(87, 53, 79)
-                                : new Color(64, 42, 68)
-                );
-
-                g.fillRoundRect(
-                        0, 0,
-                        getWidth(), getHeight(),
-                        18, 18
-                );
-            }
-
-            if (active) {
-                g.setColor(LAVENDER);
-                g.fillRoundRect(
-                        0, 12, 4,
-                        getHeight() - 24, 4, 4
-                );
-            }
-
-            g.setColor(
-                    active ? LAVENDER
-                            : new Color(140, 128, 167)
-            );
-            g.fillOval(
-                    18,
-                    getHeight() / 2 - 5,
-                    10, 10
-            );
-
-            g.dispose();
-            super.paintComponent(graphics);
-        }
     }
 }
