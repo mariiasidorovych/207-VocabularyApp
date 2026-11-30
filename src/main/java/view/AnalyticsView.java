@@ -15,6 +15,8 @@ public class AnalyticsView extends JPanel {
     private final JLabel quizzesTakenLabel = new JLabel();
     private final JLabel accuracyLabel = new JLabel();
     private final JLabel insightLabel = new JLabel();
+    private final AnalyticsProgressChart progressChart =
+            new AnalyticsProgressChart();
 
     public AnalyticsView(AnalyticsController controller,
                          AnalyticsViewModel viewModel) {
@@ -37,8 +39,13 @@ public class AnalyticsView extends JPanel {
         JButton refreshButton = new JButton("Refresh Analytics");
         refreshButton.addActionListener(event -> controller.execute());
 
+        JPanel contentPanel = new JPanel(new BorderLayout(10, 15));
+
+        contentPanel.add(statisticsPanel, BorderLayout.NORTH);
+        contentPanel.add(progressChart, BorderLayout.CENTER);
+
         add(title, BorderLayout.NORTH);
-        add(statisticsPanel, BorderLayout.CENTER);
+        add(contentPanel, BorderLayout.CENTER);
         add(refreshButton, BorderLayout.SOUTH);
 
         viewModel.addPropertyChangeListener(event -> {
@@ -66,5 +73,7 @@ public class AnalyticsView extends JPanel {
         insightLabel.setText(
                 "Insight: " + viewModel.getInsight()
         );
+
+        progressChart.setProgressPoints(viewModel.getProgressPoints());
     }
 }
