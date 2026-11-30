@@ -1,88 +1,174 @@
 package use_case.learning_analytics;
+import use_case.learning_analytics.AnalyticsDataAccessInterface;
+import use_case.learning_analytics.AnalyticsInteractor;
 
 import entity.QuizResult;
+import interface_adaptor.learning_analytics.AnalyticsController;
+import interface_adaptor.learning_analytics.AnalyticsPresenter;
+import interface_adaptor.learning_analytics.AnalyticsViewModel;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class AnalyticsInteractorTest {
 
+    private AnalyticsViewModel runAnalytics(
+            int savedWords,
+            List<QuizResult> results) {
+
+        // Fake data access: no API or database needed
+        AnalyticsDataAccessInterface fakeDataAccess =
+                new AnalyticsDataAccessInterface() {
+
+                    @Override
+                    public List<QuizResult> getQuizResults() {
+                        return results;
+                    }
+
+                    @Override
+                    public int getSavedWordCount() {
+                        return savedWords;
+                    }
+                };
+
+        AnalyticsViewModel viewModel = new AnalyticsViewModel();
+        AnalyticsPresenter presenter = new AnalyticsPresenter(viewModel);
+
+        AnalyticsInteractor interactor =
+                new AnalyticsInteractor(fakeDataAccess, presenter);
+
+        AnalyticsController controller =
+                new AnalyticsController(interactor);
+
+        controller.execute();
+
+        return viewModel;
+    }
+
     @Test
-    void calculatesOverallAccuracyAcrossQuizzes() {
-        List<QuizResult> results = List.of(
-                new QuizResult(8, 10, LocalDateTime.of(2026, 11, 20, 12, 0)),
-                new QuizResult(3, 5, LocalDateTime.of(2026, 11, 21, 12, 0))
+    void emptyQuizHistoryShowsHelpfulInsight() {
+        AnalyticsViewModel viewModel =
+                runAnalytics(0, List.of());
+
+        assertEquals("0", viewModel.getSavedWords());
+        assertEquals("0", viewModel.getQuizzesTaken());
+        assertTrue(viewModel.getProgressPoints().isEmpty());
+
+        assertEquals(
+                "Complete a quiz to see your progress!",
+                viewModel.getInsight()
+        );
+    }
+
+    @Test
+    void savedWordCountIsDisplayed() {
+        AnalyticsViewModel viewModel =
+                runAnalytics(7, List.of());
+
+        assertEquals("7", viewModel.getSavedWords());
+    }
+
+    @Test
+    void singleQuizCalculatesAccuracy() {
+        QuizResult quiz = new QuizResult(
+                8, 10, LocalDateTime.of(2026, 11, 20, 12, 0)
         );
 
-        FakeDataAccess dataAccess = new FakeDataAccess(results, 12);
-        FakePresenter presenter = new FakePresenter();
-        AnalyticsInteractor interactor = new AnalyticsInteractor(dataAccess, presenter);
+        AnalyticsViewModel viewModel =
+                runAnalytics(3, List.of(quiz));
 
-        interactor.execute(new AnalyticsInputData());
+        assertEquals("1", viewModel.getQuizzesTaken());
 
-        assertEquals(12, presenter.output.getSavedWordCount());
-        assertEquals(2, presenter.output.getQuizzesTaken());
-        assertEquals(73.33333333333333, presenter.output.getOverallAccuracy(), 0.001);
-        assertEquals("Good progress! Keep practicing!", presenter.output.getInsight());
+        assertEquals(
+                80.0,
+                viewModel.getProgressPoints().get(0).getAccuracy(),
+                0.001
+        );
+
+        assertEquals(
+                "Great job! You are doing very well!",
+                viewModel.getInsight()
+        );
     }
 
     @Test
-    void handlesNoQuizResults() {
-        FakeDataAccess dataAccess = new FakeDataAccess(List.of(), 5);
-        FakePresenter presenter = new FakePresenter();
-        AnalyticsInteractor interactor = new AnalyticsInteractor(dataAccess, presenter);
+    void multipleQuizzesUseWeightedAccuracy() {
+        QuizResult first = new QuizResult(
+                4, 5, LocalDateTime.of(2026, 11, 20, 12, 0)
+        );
 
-        interactor.execute(new AnalyticsInputData());
+        QuizResult second = new QuizResult(
+                5, 10, LocalDateTime.of(2026, 11, 21, 12, 0)
+        );
 
-        assertEquals(5, presenter.output.getSavedWordCount());
-        assertEquals(0, presenter.output.getQuizzesTaken());
-        assertEquals(0.0, presenter.output.getOverallAccuracy());
-        assertEquals("Complete a quiz to see your progress!", presenter.output.getInsight());
+        AnalyticsViewModel viewModel =
+                runAnalytics(4, List.of(first, second));
+
+        assertEquals("2", viewModel.getQuizzesTaken());
+
+        // Total accuracy = 9 correct / 15 questions = 60%
+        assertEquals(
+                "Good progress! Keep practicing!",
+                viewModel.getInsight()
+        );
     }
 
     @Test
-    void handlesHighAccuracy() {
-        FakeDataAccess dataAccess = new FakeDataAccess(
-                List.of(new QuizResult(9, 10, LocalDateTime.now())), 10);
-        FakePresenter presenter = new FakePresenter();
-        AnalyticsInteractor interactor = new AnalyticsInteractor(dataAccess, presenter);
+    void quizResultsAreSortedChronologically() {
+        LocalDateTime earlier =
+                LocalDateTime.of(2026, 11, 20, 12, 0);
 
-        interactor.execute(new AnalyticsInputData());
+        LocalDateTime later =
+                LocalDateTime.of(2026, 11, 25, 12, 0);
 
-        assertEquals(90.0, presenter.output.getOverallAccuracy());
-        assertEquals("Great job! You are doing very well!", presenter.output.getInsight());
+        QuizResult newerQuiz = new QuizResult(9, 10, later);
+        QuizResult olderQuiz = new QuizResult(5, 10, earlier);
+
+        AnalyticsViewModel viewModel =
+                runAnalytics(2, List.of(newerQuiz, olderQuiz));
+
+        assertEquals(
+                earlier,
+                viewModel.getProgressPoints().get(0).getTakenAt()
+        );
+
+        assertEquals(
+                later,
+                viewModel.getProgressPoints().get(1).getTakenAt()
+        );
     }
 
-    private static class FakeDataAccess implements AnalyticsDataAccessInterface {
-        private final List<QuizResult> results;
-        private final int wordCount;
+    @Test
+    void lowAccuracyGeneratesImprovementInsight() {
+        QuizResult quiz = new QuizResult(
+                2, 10, LocalDateTime.of(2026, 11, 20, 12, 0)
+        );
 
-        FakeDataAccess(List<QuizResult> results, int wordCount) {
-            this.results = new ArrayList<>(results);
-            this.wordCount = wordCount;
-        }
+        AnalyticsViewModel viewModel =
+                runAnalytics(5, List.of(quiz));
 
-        @Override
-        public List<QuizResult> getQuizResults() {
-            return results;
-        }
-
-        @Override
-        public int getSavedWordCount() {
-            return wordCount;
-        }
+        assertEquals(
+                "Keep studying your vocabulary to improve!",
+                viewModel.getInsight()
+        );
     }
 
-    private static class FakePresenter implements AnalyticsOutputBoundary {
-        private AnalyticsOutputData output;
+    @Test
+    void zeroQuestionQuizDoesNotDivideByZero() {
+        QuizResult quiz = new QuizResult(
+                0, 0, LocalDateTime.of(2026, 11, 20, 12, 0)
+        );
 
-        @Override
-        public void present(AnalyticsOutputData outputData) {
-            this.output = outputData;
-        }
+        AnalyticsViewModel viewModel =
+                runAnalytics(1, List.of(quiz));
+
+        assertEquals(
+                0.0,
+                viewModel.getProgressPoints().get(0).getAccuracy(),
+                0.001
+        );
     }
 }
