@@ -86,6 +86,7 @@ Main success scenario:
 ### Entity 2
 **Deck** - Represents a deck of flashcards (primarily a place to store words and operate them as a collection)
 ### Entity 3
+**Quiz Result** - Represents the result from a quiz. 
 (Add additional entities as needed.)
 ---
 ## API Usage
