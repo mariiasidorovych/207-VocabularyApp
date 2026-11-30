@@ -15,6 +15,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class DictionaryApiDataAccessObject
@@ -66,31 +70,113 @@ public class DictionaryApiDataAccessObject
                 return Optional.empty();
             }
 
-            JsonObject entry = entries.get(0).getAsJsonObject();
-            JsonArray meanings = entry.getAsJsonArray("meanings");
+            Map<String, List<String>> groupedDefinitions =
+                    new LinkedHashMap<>();
 
-            if (meanings == null) {
-                return Optional.empty();
-            }
+            String foundWord = searchedWord;
 
-            for (JsonElement meaning : meanings) {
-                JsonArray definitions = meaning.getAsJsonObject()
-                        .getAsJsonArray("definitions");
+            for (JsonElement entryElement : entries) {
+                JsonObject entry = entryElement.getAsJsonObject();
 
-                if (definitions != null && !definitions.isEmpty()) {
-                    String definition = definitions.get(0)
-                            .getAsJsonObject()
-                            .get("definition")
-                            .getAsString();
+                if (entry.has("word") && !entry.get("word").isJsonNull()) {
+                    foundWord = entry.get("word").getAsString();
+                }
 
-                    return Optional.of(new Word(
-                            entry.get("word").getAsString(),
-                            definition
-                    ));
+                JsonArray meanings = entry.getAsJsonArray("meanings");
+
+                if (meanings == null) {
+                    continue;
+                }
+
+                for (JsonElement meaningElement : meanings) {
+                    JsonObject meaning = meaningElement.getAsJsonObject();
+
+                    if (!meaning.has("partOfSpeech")
+                            || meaning.get("partOfSpeech").isJsonNull()) {
+                        continue;
+                    }
+
+                    String partOfSpeech =
+                            meaning.get("partOfSpeech").getAsString();
+
+                    if (partOfSpeech.isBlank()) {
+                        continue;
+                    }
+
+                    JsonArray definitions =
+                            meaning.getAsJsonArray("definitions");
+
+                    if (definitions == null) {
+                        continue;
+                    }
+
+                    List<String> definitionList =
+                            groupedDefinitions.computeIfAbsent(
+                                    partOfSpeech,
+                                    key -> new ArrayList<>()
+                            );
+
+                    for (JsonElement definitionElement : definitions) {
+                        if (definitionList.size() >= 2) {
+                            break;
+                        }
+
+                        JsonObject definitionObject =
+                                definitionElement.getAsJsonObject();
+
+                        if (!definitionObject.has("definition")
+                                || definitionObject.get("definition").isJsonNull()) {
+                            continue;
+                        }
+
+                        String definition = definitionObject
+                                .get("definition")
+                                .getAsString();
+
+                        if (!definition.isBlank()
+                                && !definitionList.contains(definition)) {
+                            definitionList.add(definition);
+                        }
+                    }
                 }
             }
 
-            return Optional.empty();
+            if (groupedDefinitions.isEmpty()) {
+                return Optional.empty();
+            }
+
+            StringBuilder formattedMeaning = new StringBuilder();
+
+            for (Map.Entry<String, List<String>> group
+                    : groupedDefinitions.entrySet()) {
+
+                if (group.getValue().isEmpty()) {
+                    continue;
+                }
+
+                String part = group.getKey();
+
+                String heading = Character.toUpperCase(part.charAt(0))
+                        + part.substring(1);
+
+                formattedMeaning.append(heading).append("\n");
+
+                for (String definition : group.getValue()) {
+                    formattedMeaning.append("• ")
+                            .append(definition)
+                            .append("\n");
+                }
+
+                formattedMeaning.append("\n");
+            }
+
+            if (formattedMeaning.isEmpty()) {
+                return Optional.empty();
+            }
+
+            return Optional.of(
+                    new Word(foundWord, formattedMeaning.toString().trim())
+            );
 
         } catch (IOException exception) {
             throw new IllegalStateException(
