@@ -1,10 +1,12 @@
 package app;
 
 import data_access.DictionaryApiDataAccessObject;
-import data_access.InMemorySavedVocabularyDataAccessObject;
+import data_access.JsonSavedVocabularyDataAccessObject;
 import interface_adaptor.save_vocab.VocabController;
 import use_case.save_vocab.VocabInteractor;
 import view.DiscoverView;
+import data_access.JsonSavedVocabularyDataAccessObject;
+import use_case.save_vocab.SavedVocabularyDataAccessInterface;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -53,8 +55,8 @@ public class Main {
         DictionaryApiDataAccessObject dictionary =
                 new DictionaryApiDataAccessObject();
 
-        InMemorySavedVocabularyDataAccessObject savedVocabulary =
-                new InMemorySavedVocabularyDataAccessObject();
+        SavedVocabularyDataAccessInterface savedVocabulary =
+                new JsonSavedVocabularyDataAccessObject();
 
         VocabInteractor interactor =
                 new VocabInteractor(dictionary, savedVocabulary);
