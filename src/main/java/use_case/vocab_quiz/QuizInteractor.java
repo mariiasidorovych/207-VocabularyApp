@@ -5,6 +5,8 @@ import entity.QuizResult;
 import entity.Word;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class QuizInteractor implements QuizInputBoundary {
@@ -56,7 +58,28 @@ public class QuizInteractor implements QuizInputBoundary {
     }
 
     private List<QuizQuestion> buildQuestions(List<Word> words, int n) {
-        // TODO: implement this function.
+        List<Word> shuffled = new ArrayList<>(words);
+        Collections.shuffle(shuffled);
+
+        int count = n;
+        if (count > shuffled.size()) {
+            count = shuffled.size();
+        }
+
+        List<QuizQuestion> questions = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            Word correct = shuffled.get(i);
+
+            List<String> options = new ArrayList<>();
+            for (int j = 0; j < 4; j++) {
+                options.add(shuffled.get((i + j) % shuffled.size()).getMeaning());
+            }
+            Collections.shuffle(options);
+
+            questions.add(new QuizQuestion(correct.getWord(), options,
+                    options.indexOf(correct.getMeaning())));
+        }
+        return questions;
     }
 
     private QuizOutputData toOutput(QuizQuestion q, boolean correct) {
