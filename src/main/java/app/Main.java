@@ -1,7 +1,17 @@
 package app;
 
+import entity.QuizResult;
+import interface_adaptor.learning_analytics.AnalyticsController;
+import interface_adaptor.learning_analytics.AnalyticsPresenter;
+import interface_adaptor.learning_analytics.AnalyticsViewModel;
+import use_case.learning_analytics.AnalyticsDataAccessInterface;
+import use_case.learning_analytics.AnalyticsInteractor;
+import view.AnalyticsView;
+
 import javax.swing.*;
-        import java.awt.*;
+import java.awt.*;
+import java.util.Collections;
+import java.util.List;
 
 public class Main {
 
@@ -10,38 +20,99 @@ public class Main {
     }
 
     private static void createWindow() {
-        JFrame frame = new JFrame("VocabApp");
+
+        JFrame frame = new JFrame("VocabularyApp");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(900, 600);
+
+        // Match the UC1 window dimensions
+        frame.setSize(1250, 790);
+        frame.setMinimumSize(new Dimension(980, 650));
         frame.setLocationRelativeTo(null);
 
+        // Keep the existing UC4 pages
         JTabbedPane tabs = new JTabbedPane();
 
-        tabs.addTab("Discover",
-                createPanel("Discover and Save Vocabulary"));
+        tabs.addTab(
+                "Discover",
+                createPanel("Discover and Save Vocabulary")
+        );
 
-        tabs.addTab("Flashcards",
-                createPanel("Flashcard Study"));
+        tabs.addTab(
+                "Flashcards",
+                createPanel("Flashcard Study")
+        );
 
-        tabs.addTab("Quiz",
-                createPanel("Vocabulary Quiz"));
+        tabs.addTab(
+                "Quiz",
+                createPanel("Vocabulary Quiz")
+        );
 
-        tabs.addTab("Analytics",
-                createPanel("Learning Analytics Dashboard"));
+        // Temporary data source until shared storage is connected
+        AnalyticsDataAccessInterface analyticsDataAccess =
+                new AnalyticsDataAccessInterface() {
 
-        frame.add(tabs);
+                    @Override
+                    public List<QuizResult> getQuizResults() {
+                        return Collections.emptyList();
+                    }
+
+                    @Override
+                    public int getSavedWordCount() {
+                        return 0;
+                    }
+                };
+
+        // Existing Analytics Clean Architecture connections
+        AnalyticsViewModel analyticsViewModel =
+                new AnalyticsViewModel();
+
+        AnalyticsPresenter analyticsPresenter =
+                new AnalyticsPresenter(analyticsViewModel);
+
+        AnalyticsInteractor analyticsInteractor =
+                new AnalyticsInteractor(
+                        analyticsDataAccess,
+                        analyticsPresenter
+                );
+
+        AnalyticsController analyticsController =
+                new AnalyticsController(analyticsInteractor);
+
+        AnalyticsView analyticsView =
+                new AnalyticsView(
+                        analyticsController,
+                        analyticsViewModel
+                );
+
+        tabs.addTab("Analytics", analyticsView);
+
+        // Refresh Analytics when the user opens that page
+        tabs.addChangeListener(event -> {
+            if (tabs.getSelectedComponent() == analyticsView) {
+                analyticsController.execute();
+            }
+        });
+
+        // Replace horizontal tabs with UC1-style left sidebar
+        frame.setContentPane(new SidebarShell(tabs));
+
+        // Show Analytics first while developing UC4
+        tabs.setSelectedComponent(analyticsView);
+
         frame.setVisible(true);
     }
 
     private static JPanel createPanel(String heading) {
-        JPanel panel = new JPanel(new BorderLayout());
 
-        JLabel label = new JLabel(
-                heading, SwingConstants.CENTER);
-        label.setFont(new Font("SansSerif", Font.BOLD, 24));
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(new Color(250, 247, 251));
 
-        panel.add(label, BorderLayout.CENTER);
+        JLabel label = new JLabel(heading);
+        label.setFont(new Font("Georgia", Font.BOLD, 28));
+        label.setForeground(new Color(35, 27, 46));
+
+        panel.add(label);
+
         return panel;
     }
 }
-

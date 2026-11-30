@@ -1,15 +1,8 @@
-package usecase.flashcard;
+package use_case.flashcard;
 
 import data_access.UserDataAccessObject;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import use_case.flashcard.FlashcardInputBoundary;
-import use_case.flashcard.FlashcardInputData;
-import use_case.flashcard.FlashcardInteractor;
-import use_case.flashcard.FlashcardOutputBoundary;
-import use_case.flashcard.FlashcardOutputData;
-import use_case.flashcard.FlashcardUserDataAccessInterface;
 
 public class FlashcardInteractorTest {
 
