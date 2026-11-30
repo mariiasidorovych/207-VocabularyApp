@@ -11,7 +11,7 @@ public class FlashcardInteractor implements FlashcardInputBoundary {
     private int currCardIndex;
 
 
-    public FlashcardInteractor(FlashcardUserDataAccessInterface userDataAccessObject, FlashcardPresenter flashcardPresenter){
+    public FlashcardInteractor(FlashcardUserDataAccessInterface userDataAccessObject, FlashcardOutputBoundary flashcardPresenter){
         this.userDataAccessObject = userDataAccessObject;
         this.flashcardPresenter = flashcardPresenter;
         this.deck = userDataAccessObject.retrieveSavedWords();

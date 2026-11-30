@@ -25,4 +25,9 @@ public class FlashcardInputData{
     public void setCurrDisplay(String currDisplay) {
         this.currDisplay = currDisplay;
     }
+
+    @Override
+    public String toString() {
+        return "action: " + action + "/n currDisplay: " + currDisplay;
+    }
 }
