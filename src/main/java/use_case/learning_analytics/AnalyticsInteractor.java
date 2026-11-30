@@ -2,6 +2,8 @@ package use_case.learning_analytics;
 
 import entity.QuizResult;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 public class AnalyticsInteractor implements AnalyticsInputBoundary {
 
@@ -18,13 +20,27 @@ public class AnalyticsInteractor implements AnalyticsInputBoundary {
     public void execute(AnalyticsInputData inputData) {
         List<QuizResult> results = dataAccess.getQuizResults();
         int savedWords = dataAccess.getSavedWordCount();
+        // Sort quiz results from oldest to newest
+        List<QuizResult> sortedResults = new ArrayList<>(results);
+        sortedResults.sort(Comparator.comparing(QuizResult::getTakenAt));
 
         int totalCorrect = 0;
         int totalQuestions = 0;
+        List<AnalyticsProgressPoint> progressPoints = new ArrayList<>();
 
-        for (QuizResult result : results) {
+        for (QuizResult result : sortedResults) {
             totalCorrect += result.getScore();
             totalQuestions += result.getTotalQuestions();
+            double quizAccuracy = 0.0;
+
+            if (result.getTotalQuestions() > 0) {
+                quizAccuracy = (double) result.getScore()
+                        / result.getTotalQuestions() * 100;
+            }
+
+            progressPoints.add(new AnalyticsProgressPoint(
+                    result.getTakenAt(), quizAccuracy
+            ));
         }
 
         double accuracy = 0.0;
@@ -44,7 +60,7 @@ public class AnalyticsInteractor implements AnalyticsInputBoundary {
         }
 
         AnalyticsOutputData outputData = new AnalyticsOutputData(
-                savedWords, results.size(), accuracy, insight
+                savedWords, results.size(), accuracy, insight, progressPoints
         );
 
         outputBoundary.present(outputData);
