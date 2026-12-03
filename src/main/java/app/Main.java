@@ -1,12 +1,19 @@
 package app;
 
+import data_access.UserDataAccessObject;
 import entity.QuizResult;
+import interface_adaptor.flashcard.FlashcardController;
+import interface_adaptor.flashcard.FlashcardPresenter;
+import interface_adaptor.flashcard.FlashcardViewModel;
 import interface_adaptor.learning_analytics.AnalyticsController;
 import interface_adaptor.learning_analytics.AnalyticsPresenter;
 import interface_adaptor.learning_analytics.AnalyticsViewModel;
+import use_case.flashcard.FlashcardInputBoundary;
+import use_case.flashcard.FlashcardInteractor;
 import use_case.learning_analytics.AnalyticsDataAccessInterface;
 import use_case.learning_analytics.AnalyticsInteractor;
 import view.AnalyticsView;
+import view.FlashcardView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -37,9 +44,18 @@ public class Main {
                 createPanel("Discover and Save Vocabulary")
         );
 
+        FlashcardViewModel flashcardViewModel = new FlashcardViewModel();
+        FlashcardView flashcardView = new FlashcardView(flashcardViewModel);
+
+        FlashcardPresenter flashcardPresenter = new FlashcardPresenter(flashcardViewModel);
+        FlashcardInputBoundary flashcardInteractor = new FlashcardInteractor(new UserDataAccessObject(""), flashcardPresenter);
+        FlashcardController flashcardController = new FlashcardController(flashcardInteractor);
+
+        flashcardView.setFlashcardController(flashcardController);
+
         tabs.addTab(
                 "Flashcards",
-                createPanel("Flashcard Study")
+                flashcardView
         );
 
         tabs.addTab(
