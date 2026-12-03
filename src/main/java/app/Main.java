@@ -1,14 +1,21 @@
 package app;
 
+import data_access.DictionaryApiDataAccessObject;
+import data_access.JsonSavedVocabularyDataAccessObject;
 import entity.QuizResult;
 import interface_adaptor.learning_analytics.AnalyticsController;
 import interface_adaptor.learning_analytics.AnalyticsPresenter;
 import interface_adaptor.learning_analytics.AnalyticsViewModel;
+import interface_adaptor.save_vocab.VocabController;
 import use_case.learning_analytics.AnalyticsDataAccessInterface;
 import use_case.learning_analytics.AnalyticsInteractor;
+import use_case.save_vocab.SavedVocabularyDataAccessInterface;
+import use_case.save_vocab.VocabInteractor;
 import view.AnalyticsView;
+import view.DiscoverView;
 
 import javax.swing.*;
+import javax.swing.plaf.FontUIResource;
 import java.awt.*;
 import java.util.Collections;
 import java.util.List;
@@ -16,38 +23,58 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) {
+        applyGeorgiaFont();
         SwingUtilities.invokeLater(Main::createWindow);
     }
 
-    private static void createWindow() {
+    private static void applyGeorgiaFont() {
+        for (Object key : UIManager.getDefaults().keySet()) {
+            Object value = UIManager.getDefaults().get(key);
 
+            if (value instanceof Font font) {
+                UIManager.put(
+                        key,
+                        new FontUIResource(
+                                "Georgia",
+                                font.getStyle(),
+                                font.getSize()
+                        )
+                );
+            }
+        }
+    }
+
+    private static void createWindow() {
         JFrame frame = new JFrame("VocabularyApp");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        // Match the UC1 window dimensions
         frame.setSize(1250, 790);
         frame.setMinimumSize(new Dimension(980, 650));
         frame.setLocationRelativeTo(null);
 
-        // Keep the existing UC4 pages
+        // UC1: Dictionary API and persistent saved vocabulary
+        DictionaryApiDataAccessObject dictionary =
+                new DictionaryApiDataAccessObject();
+
+        SavedVocabularyDataAccessInterface savedVocabulary =
+                new JsonSavedVocabularyDataAccessObject();
+
+        VocabInteractor vocabInteractor =
+                new VocabInteractor(dictionary, savedVocabulary);
+
+        VocabController vocabController =
+                new VocabController(vocabInteractor);
+
+        // Main application pages
         JTabbedPane tabs = new JTabbedPane();
 
-        tabs.addTab(
-                "Discover",
-                createPanel("Discover and Save Vocabulary")
-        );
+        // UC1: Real Discover screen
+        tabs.addTab("Discover", new DiscoverView(vocabController));
 
-        tabs.addTab(
-                "Flashcards",
-                createPanel("Flashcard Study")
-        );
+        // Existing placeholders until these views are connected
+        tabs.addTab("Flashcards", createPanel("Flashcard Study"));
+        tabs.addTab("Quiz", createPanel("Vocabulary Quiz"));
 
-        tabs.addTab(
-                "Quiz",
-                createPanel("Vocabulary Quiz")
-        );
-
-        // Temporary data source until shared storage is connected
+        // UC4: Analytics data access
         AnalyticsDataAccessInterface analyticsDataAccess =
                 new AnalyticsDataAccessInterface() {
 
@@ -58,11 +85,11 @@ public class Main {
 
                     @Override
                     public int getSavedWordCount() {
-                        return 0;
+                        return savedVocabulary.getSavedWords().size();
                     }
                 };
 
-        // Existing Analytics Clean Architecture connections
+        // UC4: Analytics Clean Architecture connections
         AnalyticsViewModel analyticsViewModel =
                 new AnalyticsViewModel();
 
@@ -86,24 +113,23 @@ public class Main {
 
         tabs.addTab("Analytics", analyticsView);
 
-        // Refresh Analytics when the user opens that page
+        // Refresh Analytics when selected
         tabs.addChangeListener(event -> {
             if (tabs.getSelectedComponent() == analyticsView) {
                 analyticsController.execute();
             }
         });
 
-        // Replace horizontal tabs with UC1-style left sidebar
+        // Keep the shared purple sidebar from main
         frame.setContentPane(new SidebarShell(tabs));
 
-        // Show Analytics first while developing UC4
-        tabs.setSelectedComponent(analyticsView);
+        // Start on Discover
+        tabs.setSelectedIndex(0);
 
         frame.setVisible(true);
     }
 
     private static JPanel createPanel(String heading) {
-
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setBackground(new Color(250, 247, 251));
 
@@ -112,7 +138,6 @@ public class Main {
         label.setForeground(new Color(35, 27, 46));
 
         panel.add(label);
-
         return panel;
     }
 }
