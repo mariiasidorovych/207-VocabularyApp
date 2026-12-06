@@ -318,6 +318,12 @@ public class QuizView extends JPanel {
 
         feedbackLabel.setText(state.getFeedback());
         scoreLabel.setText("");
+        boolean isLastQuestion =
+            state.getCurrentQuestion() >= state.getTotalQuestions();
+
+        nextButton.setText(
+            isLastQuestion ? "See My Score" : "Next Question"
+        );
         nextButton.setEnabled(state.isAnswered());
         questionCountSpinner.setEnabled(false);
         startButton.setEnabled(false);
