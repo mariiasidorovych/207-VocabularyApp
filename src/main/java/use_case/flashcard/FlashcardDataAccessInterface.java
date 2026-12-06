@@ -2,7 +2,7 @@ package use_case.flashcard;
 
 import entity.Deck;
 
-public interface FlashcardUserDataAccessInterface {
+public interface FlashcardDataAccessInterface {
     /**
      * Reads the database and retrieves the words and definitions of the
      * words a user has saved

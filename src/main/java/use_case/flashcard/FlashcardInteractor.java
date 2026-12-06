@@ -1,24 +1,24 @@
 package use_case.flashcard;
 
 import entity.Deck;
-import interface_adaptor.flashcard.FlashcardPresenter;
 
 public class FlashcardInteractor implements FlashcardInputBoundary {
 
-    private final FlashcardUserDataAccessInterface userDataAccessObject;
+    private final FlashcardDataAccessInterface flashcardDataAccessInterface;
     private final FlashcardOutputBoundary flashcardPresenter;
-    private final Deck deck;
+    private Deck deck;
     private int currCardIndex;
 
 
-    public FlashcardInteractor(FlashcardUserDataAccessInterface userDataAccessObject, FlashcardOutputBoundary flashcardPresenter){
-        this.userDataAccessObject = userDataAccessObject;
+    public FlashcardInteractor(FlashcardDataAccessInterface userDataAccessObject, FlashcardOutputBoundary flashcardPresenter){
+        this.flashcardDataAccessInterface = userDataAccessObject;
         this.flashcardPresenter = flashcardPresenter;
         this.deck = userDataAccessObject.retrieveSavedWords();
         this.currCardIndex = 0;
     }
 
     public void execute(FlashcardInputData inputData){
+        this.deck = flashcardDataAccessInterface.retrieveSavedWords();
         if (inputData.getAction().equals("flip")){
             executeFlip(inputData);
         } else if (inputData.getAction().equals("next")){
@@ -27,7 +27,12 @@ public class FlashcardInteractor implements FlashcardInputBoundary {
     }
 
     private void executeNext() {
-        if (currCardIndex < deck.size() - 1){
+        if (deck.isEmpty()){
+            FlashcardOutputData outputData = new FlashcardOutputData("Save a word to start");
+            flashcardPresenter.changeCard(outputData);
+            return;
+        }
+        else if (currCardIndex < deck.size() - 1){
             currCardIndex += 1;
         } else {
             currCardIndex = 0;

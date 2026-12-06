@@ -38,4 +38,8 @@ public class Deck{
         }
         return false;
     }
+
+    public boolean isEmpty() {
+        return words.isEmpty();
+    }
 }

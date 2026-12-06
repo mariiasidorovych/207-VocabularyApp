@@ -104,7 +104,7 @@ public class Main {
 
     FlashcardInputBoundary flashcardInteractor =
         new FlashcardInteractor(
-            new UserDataAccessObject(""),
+            new JsonSavedVocabularyDataAccessObject(),
             flashcardPresenter
         );
 

@@ -2,12 +2,12 @@ package data_access;
 
 import entity.Deck;
 import entity.DeckFactory;
-import use_case.flashcard.FlashcardUserDataAccessInterface;
+import use_case.flashcard.FlashcardDataAccessInterface;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class UserDataAccessObject implements FlashcardUserDataAccessInterface {
+public class UserDataAccessObject implements FlashcardDataAccessInterface {
 
     private String databaseName;
 

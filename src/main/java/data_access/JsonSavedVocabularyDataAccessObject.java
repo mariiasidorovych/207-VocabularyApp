@@ -3,7 +3,10 @@ package data_access;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import entity.Deck;
+import entity.DeckFactory;
 import entity.Word;
+import use_case.flashcard.FlashcardDataAccessInterface;
 import use_case.save_vocab.SavedVocabularyDataAccessInterface;
 
 import java.io.IOException;
@@ -15,7 +18,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class JsonSavedVocabularyDataAccessObject
-        implements SavedVocabularyDataAccessInterface {
+        implements SavedVocabularyDataAccessInterface, FlashcardDataAccessInterface {
 
     private final InMemorySavedVocabularyDataAccessObject storage =
             new InMemorySavedVocabularyDataAccessObject();
@@ -94,5 +97,12 @@ public class JsonSavedVocabularyDataAccessObject
             throw new IllegalStateException(
                     "Could not save vocabulary", exception);
         }
+    }
+
+    @Override
+    public Deck retrieveSavedWords() {
+        List<Word> savedWords = this.getSavedWords();
+        DeckFactory deckFactory = new DeckFactory();
+        return deckFactory.create(savedWords);
     }
 }

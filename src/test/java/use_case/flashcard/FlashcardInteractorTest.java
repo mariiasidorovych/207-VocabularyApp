@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 public class FlashcardInteractorTest {
 
-    private FlashcardUserDataAccessInterface dataAccessInterface;
+    private FlashcardDataAccessInterface dataAccessInterface;
 
     @BeforeEach
     public void init(){
