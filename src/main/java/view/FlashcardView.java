@@ -119,25 +119,9 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
         buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 156));
         buttons.setPreferredSize(new Dimension(800, 156));
         cancel = new OutlineButton("Cancel");
+        cancel.addActionListener(this);
         buttons.add(cancel);
         next = new OutlineButton("Next");
-        buttons.add(next);
-        flip = new OutlineButton("Flip");
-        buttons.add(flip);
-        content.add(buttons);
-        content.add(Box.createVerticalStrut(24));
-
-        flip.addActionListener(
-                new ActionListener() {
-                    public void actionPerformed(ActionEvent evt) {
-                        if (evt.getSource().equals(flip)) {
-                            FlashcardState currState = flashcardViewModel.getState();
-                            flashcardController.executeFlip(currState.getDisplay());
-                        }
-                    }
-                }
-        );
-
         next.addActionListener(
                 new ActionListener() {
                     public void actionPerformed(ActionEvent evt) {
@@ -148,8 +132,24 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                     }
                 }
         );
+        buttons.add(next);
+        flip = new OutlineButton("Flip");
+        flip.addActionListener(
+                new ActionListener() {
+                    public void actionPerformed(ActionEvent evt) {
+                        if (evt.getSource().equals(flip)) {
+                            FlashcardState currState = flashcardViewModel.getState();
+                            flashcardController.executeFlip(currState.getDisplay());
+                        }
+                    }
+                }
+        );
+        buttons.add(flip);
+        content.add(buttons);
+        content.add(Box.createVerticalStrut(24));
 
-        cancel.addActionListener(this);
+
+
 
         JScrollPane scroll = new JScrollPane(content);
         scroll.setBorder(null);
@@ -269,6 +269,19 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                     repaint();
                 }
             });
+        }
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(getModel().isPressed() ? LAVENDER :
+                    hovered ? new Color(248, 241, 251) : Color.WHITE);
+            g.fillRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 18, 18);
+            g.setColor(new Color(218, 199, 226));
+            g.drawRoundRect(1, 1, getWidth() - 4, getHeight() - 4, 18, 18);
+            g.dispose();
+            super.paintComponent(graphics);
         }
     }
 }
