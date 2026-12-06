@@ -2,6 +2,7 @@ package data_access;
 
 import entity.Deck;
 import entity.DeckFactory;
+import entity.QuizResult;
 import entity.Word;
 import use_case.flashcard.FlashcardUserDataAccessInterface;
 import use_case.vocab_quiz.QuizDataAccessInterface;
@@ -13,6 +14,7 @@ import java.util.Map;
 
 public class UserDataAccessObject implements FlashcardUserDataAccessInterface, QuizDataAccessInterface {
     private String databaseName;
+    private final List<QuizResult> quizResults = new ArrayList<>();
 
     public UserDataAccessObject(String databaseName){
         this.databaseName = databaseName;
@@ -34,6 +36,11 @@ public class UserDataAccessObject implements FlashcardUserDataAccessInterface, Q
             words.add(new Word(entry.getKey(), entry.getValue()));
         }
         return words;
+    }
+
+    @Override
+    public void saveQuizResult(QuizResult result) {
+        quizResults.add(result);
     }
 
     public Map<String,String> databaseSim(){
