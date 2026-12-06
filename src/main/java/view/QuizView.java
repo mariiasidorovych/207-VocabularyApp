@@ -17,6 +17,8 @@ public class QuizView extends JPanel {
     private final QuizController controller;
     private final QuizViewModel viewModel;
 
+    private JPanel headerPanel;
+    private final JLabel welcomeMessageLabel = new JLabel();
     private final JLabel statusLabel = new JLabel("READY TO PRACTICE");
     private final JLabel congratulationsLabel = new JLabel();
     private final JLabel questionLabel = new JLabel();
@@ -26,8 +28,8 @@ public class QuizView extends JPanel {
     private final JPanel contentPanel = new JPanel(contentLayout);
     private final JLabel resultScoreLabel = new JLabel();
     private final JButton[] optionButtons = new JButton[NUM_OPTIONS];
-    private final JButton startButton = new JButton("Start Quiz");
-    private final JButton nextButton = new JButton("Next Question");
+    private final JButton startButton = new QuizActionButton("Start Quiz", true);
+    private final JButton nextButton = new QuizActionButton("Next Question", false);
     private final JSpinner questionCountSpinner =
             new JSpinner(new SpinnerNumberModel(5, 1, 50, 1));
     public QuizView(QuizController controller,
@@ -56,7 +58,7 @@ public class QuizView extends JPanel {
         questionLabel.setFont(new Font("Georgia", Font.BOLD, 22));
         questionLabel.setForeground(new Color(65, 38, 82));
 
-        JPanel headerPanel = new JPanel();
+        headerPanel = new JPanel();
         headerPanel.setOpaque(false);
         headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
 
@@ -146,6 +148,7 @@ public class QuizView extends JPanel {
         contentPanel.setOpaque(false);
         contentPanel.add(optionsPanel, "questions");
         contentPanel.add(resultsScreen, "results");
+        contentPanel.add(createWelcomeScreen(), "welcome");
 
 
         startButton.addActionListener(event ->
@@ -153,15 +156,51 @@ public class QuizView extends JPanel {
         );
         nextButton.addActionListener(event -> controller.next());
 
-        JPanel bottomPanel = new JPanel(new GridLayout(4, 1, 10, 10));
-        bottomPanel.add(feedbackLabel);
-        bottomPanel.add(scoreLabel);
-        bottomPanel.add(nextButton);
-        JPanel startPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        startPanel.add(new JLabel("Number of questions:"));
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(0, 14));
+        bottomPanel.setOpaque(false);
+
+        JPanel messagePanel = new JPanel(new GridLayout(2, 1, 0, 4));
+        messagePanel.setOpaque(false);
+        messagePanel.add(feedbackLabel);
+        messagePanel.add(scoreLabel);
+
+        JPanel controlsRow = new JPanel(new BorderLayout(16, 0));
+        controlsRow.setOpaque(false);
+
+        JPanel startPanel = new JPanel(
+            new FlowLayout(FlowLayout.LEFT, 12, 0)
+        );
+        startPanel.setOpaque(false);
+
+        JLabel countLabel = new JLabel("Number of questions:");
+        countLabel.setFont(new Font("Georgia", Font.BOLD, 20));
+        countLabel.setForeground(new Color(65, 38, 82));
+
+        questionCountSpinner.setPreferredSize(new Dimension(110, 60));
+        questionCountSpinner.setFont(new Font("Georgia", Font.BOLD, 22));
+
+        JSpinner.DefaultEditor spinnerEditor =
+            (JSpinner.DefaultEditor) questionCountSpinner.getEditor();
+
+        spinnerEditor.getTextField().setFont(
+            new Font("Georgia", Font.BOLD, 22)
+        );
+        spinnerEditor.getTextField().setHorizontalAlignment(JTextField.CENTER);
+
+        startButton.setPreferredSize(new Dimension(230, 62));
+        startButton.setFont(new Font("Georgia", Font.BOLD, 22));
+
+        startPanel.add(countLabel);
         startPanel.add(questionCountSpinner);
         startPanel.add(startButton);
-        bottomPanel.add(startPanel);
+
+        controlsRow.add(startPanel, BorderLayout.WEST);
+        controlsRow.add(nextButton, BorderLayout.EAST);
+
+        bottomPanel.add(messagePanel, BorderLayout.NORTH);
+        bottomPanel.add(controlsRow, BorderLayout.SOUTH);
+
 
         headerPanel.setOpaque(false);
         optionsPanel.setOpaque(false);
@@ -183,6 +222,65 @@ public class QuizView extends JPanel {
         updateLabels();
     }
 
+    private JPanel createWelcomeScreen() {
+        JPanel welcomeScreen = new JPanel(new GridBagLayout());
+        welcomeScreen.setOpaque(false);
+
+        JPanel welcomeCard = new ResultCard();
+        welcomeCard.setLayout(
+            new BoxLayout(welcomeCard, BoxLayout.Y_AXIS)
+        );
+        welcomeCard.setPreferredSize(new Dimension(580, 320));
+        welcomeCard.setBorder(
+            BorderFactory.createEmptyBorder(35, 30, 35, 30)
+        );
+
+        JLabel sparkle = new JLabel("✦");
+        sparkle.setFont(new Font("Georgia", Font.BOLD, 50));
+        sparkle.setForeground(new Color(137, 78, 170));
+
+        JLabel readyLabel = new JLabel("READY TO PRACTICE");
+        readyLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
+        readyLabel.setForeground(new Color(137, 78, 170));
+
+        JLabel welcomeTitle = new JLabel("Vocabulary Quiz");
+        welcomeTitle.setFont(new Font("Georgia", Font.BOLD, 32));
+        welcomeTitle.setForeground(new Color(35, 27, 46));
+
+        JLabel subtitle = new JLabel("Ready to level up?");
+        subtitle.setFont(new Font("Georgia", Font.BOLD, 23));
+        subtitle.setForeground(new Color(65, 38, 82));
+
+        welcomeMessageLabel.setFont(
+            new Font("Georgia", Font.PLAIN, 16)
+        );
+        welcomeMessageLabel.setForeground(new Color(110, 92, 123));
+
+        JLabel[] labels = {
+            sparkle, readyLabel, welcomeTitle,
+            subtitle, welcomeMessageLabel
+        };
+
+        for (JLabel label : labels) {
+            label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        }
+
+        welcomeCard.add(Box.createVerticalGlue());
+        welcomeCard.add(sparkle);
+        welcomeCard.add(Box.createVerticalStrut(10));
+        welcomeCard.add(readyLabel);
+        welcomeCard.add(Box.createVerticalStrut(16));
+        welcomeCard.add(welcomeTitle);
+        welcomeCard.add(Box.createVerticalStrut(12));
+        welcomeCard.add(subtitle);
+        welcomeCard.add(Box.createVerticalStrut(12));
+        welcomeCard.add(welcomeMessageLabel);
+        welcomeCard.add(Box.createVerticalGlue());
+
+        welcomeScreen.add(welcomeCard);
+        return welcomeScreen;
+    }
+
     private void updateLabels() {
         QuizState state = viewModel.getState();
 
@@ -190,7 +288,6 @@ public class QuizView extends JPanel {
             showIdle(state.getError());
         } else if (state.isFinished()) {
             showFinished(state);
-            scoreLabel.setText("Final Score: " + state.getScoreText());
         } else if (state.getQuestion().isEmpty()) {
             showIdle("Press Start Quiz to begin");
         } else {
@@ -200,8 +297,13 @@ public class QuizView extends JPanel {
 
     private void showQuestion(QuizState state) {
         contentLayout.show(contentPanel, "questions");
+        headerPanel.setVisible(true);
         statusLabel.setText("QUIZ IN PROGRESS");
         questionLabel.setText("What does \"" + state.getQuestion() + "\" mean?");
+        startButton.setText("Start Quiz");
+        startButton.setVisible(false);
+        nextButton.setVisible(true);
+        scoreLabel.setText("");
 
         List<String> options = state.getOptions();
         for (int i = 0; i < NUM_OPTIONS; i++) {
@@ -222,7 +324,9 @@ public class QuizView extends JPanel {
     }
 
     private void showIdle(String message) {
-        contentLayout.show(contentPanel, "questions");
+        headerPanel.setVisible(false);
+        contentLayout.show(contentPanel, "welcome");
+        welcomeMessageLabel.setText(message);
         statusLabel.setText("READY TO PRACTICE");
         questionLabel.setText(message);
         for (JButton button : optionButtons) {
@@ -230,9 +334,16 @@ public class QuizView extends JPanel {
         }
         feedbackLabel.setText("");
         scoreLabel.setText("");
+
         nextButton.setEnabled(false);
+        nextButton.setVisible(false);
+
+        startButton.setText("Start Quiz");
+        startButton.setVisible(true);
         startButton.setEnabled(true);
+
         questionCountSpinner.setEnabled(true);
+
     }
 
     private static class RoundedPanel extends JPanel {
@@ -337,10 +448,19 @@ public class QuizView extends JPanel {
     }
 
     private void showFinished(QuizState state) {
+        headerPanel.setVisible(true);
         statusLabel.setText("QUIZ COMPLETE");
         questionLabel.setText("Here's how you did!");
 
         feedbackLabel.setText("");
+        scoreLabel.setText("");
+
+        startButton.setText("Try Again");
+        startButton.setVisible(true);
+        startButton.setEnabled(true);
+
+        nextButton.setVisible(false);
+
         scoreLabel.setText("");
 
         resultScoreLabel.setText(state.getScoreText());
@@ -413,6 +533,60 @@ public class QuizView extends JPanel {
             g.dispose();
         }
     }
+
+
+    private static class QuizActionButton extends JButton {
+
+        private final boolean filled;
+
+        QuizActionButton(String text, boolean filled) {
+            super(text);
+            this.filled = filled;
+
+            setFont(new Font("Georgia", Font.BOLD, 16));
+            setForeground(filled ? Color.WHITE : new Color(101, 55, 135));
+            setPreferredSize(new Dimension(170, 46));
+
+            setFocusPainted(false);
+            setBorderPainted(false);
+            setContentAreaFilled(false);
+            setOpaque(false);
+            setCursor(new Cursor(Cursor.HAND_CURSOR));
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            Graphics2D g = (Graphics2D) graphics.create();
+
+            g.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
+            );
+
+            if (!isEnabled()) {
+                g.setColor(new Color(242, 239, 245));
+            } else if (filled) {
+                g.setColor(new Color(119, 65, 153));
+            } else {
+                g.setColor(new Color(244, 235, 250));
+            }
+
+            g.fillRoundRect(
+                0, 0, getWidth() - 1, getHeight() - 1, 20, 20
+            );
+
+            if (!filled && isEnabled()) {
+                g.setColor(new Color(199, 169, 219));
+                g.drawRoundRect(
+                    0, 0, getWidth() - 1, getHeight() - 1, 20, 20
+                );
+            }
+
+            g.dispose();
+            super.paintComponent(graphics);
+        }
+    }
+
 
 
 
