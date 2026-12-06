@@ -270,7 +270,7 @@ public class DiscoverView extends JPanel {
         statusLabel.setForeground(color);
     }
 
-    // Blue-to-cyan gradient background
+    // Soft cream-to-blush gradient background
     private static class GradientPanel extends JPanel {
 
         @Override
