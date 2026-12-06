@@ -163,42 +163,22 @@ public class DictionaryApiDataAccessObject
             }
 
 
-            StringBuilder formattedMeaning = new StringBuilder();
-
-            for (Map.Entry<String, List<String>> group
-                    : groupedDefinitions.entrySet()) {
-
-                if (group.getValue().isEmpty()) {
-                    continue;
-                }
-
-                String part = group.getKey();
-
-                String heading = Character.toUpperCase(part.charAt(0))
-                        + part.substring(1);
-
-                formattedMeaning.append(heading).append("\n");
-
-                for (String definition : group.getValue()) {
-                    formattedMeaning.append("• ")
-                            .append(definition)
-                            .append("\n");
-                }
-
-                formattedMeaning.append("\n");
-            }
-
-            if (formattedMeaning.isEmpty()) {
+            if (definitionGroups.isEmpty()) {
                 return Optional.empty();
             }
+
+            String primaryMeaning = definitionGroups.get(0)
+                .getDefinitions()
+                .get(0);
 
             return Optional.of(
                 new Word(
                     foundWord,
-                    formattedMeaning.toString().trim(),
+                    primaryMeaning,
                     definitionGroups
                 )
             );
+
 
         } catch (IOException exception) {
             throw new IllegalStateException(
