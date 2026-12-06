@@ -1,7 +1,10 @@
 package interface_adaptor.save_vocab;
 
+import entity.DefinitionGroup;
 import use_case.save_vocab.VocabOutputBoundary;
 import use_case.save_vocab.VocabOutputData;
+
+import java.util.List;
 
 public class VocabPresenter implements VocabOutputBoundary {
 
@@ -13,9 +16,14 @@ public class VocabPresenter implements VocabOutputBoundary {
 
   @Override
   public void prepareSearchSuccessView(VocabOutputData outputData) {
+    String formattedMeaning = formatDefinitions(
+        outputData.getDefinitionGroups(),
+        outputData.getMeaning()
+    );
+
     viewModel.setSearchResult(
         outputData.getWord(),
-        outputData.getMeaning()
+        formattedMeaning
     );
   }
 
@@ -32,5 +40,44 @@ public class VocabPresenter implements VocabOutputBoundary {
   @Override
   public void prepareSaveFailView(String errorMessage) {
     viewModel.setMessage(errorMessage, true);
+  }
+
+  private String formatDefinitions(
+      List<DefinitionGroup> groups,
+      String fallbackMeaning) {
+
+    if (groups.isEmpty()) {
+      return fallbackMeaning;
+    }
+
+    StringBuilder formatted = new StringBuilder();
+
+    for (DefinitionGroup group : groups) {
+      if (group.getDefinitions().isEmpty()) {
+        continue;
+      }
+
+      String part = group.getPartOfSpeech();
+
+      String heading =
+          Character.toUpperCase(part.charAt(0))
+              + part.substring(1);
+
+      formatted.append(heading).append("\n");
+
+      for (String definition : group.getDefinitions()) {
+        formatted.append("• ")
+            .append(definition)
+            .append("\n");
+      }
+
+      formatted.append("\n");
+    }
+
+    if (formatted.isEmpty()) {
+      return fallbackMeaning;
+    }
+
+    return formatted.toString().trim();
   }
 }

@@ -36,7 +36,8 @@ public class VocabInteractor implements VocabInputBoundary {
                 VocabOutputData outputData =
                     new VocabOutputData(
                         selectedWord.getWord(),
-                        selectedWord.getMeaning()
+                        selectedWord.getMeaning(),
+                        selectedWord.getDefinitionGroups()
                     );
 
                 outputBoundary.prepareSearchSuccessView(outputData);

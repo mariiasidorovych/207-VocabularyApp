@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import entity.Word;
+import entity.DefinitionGroup;
 import use_case.save_vocab.DictionaryLookupDataAccessInterface;
 
 import java.io.IOException;
@@ -145,6 +146,23 @@ public class DictionaryApiDataAccessObject
                 return Optional.empty();
             }
 
+
+            List<DefinitionGroup> definitionGroups = new ArrayList<>();
+
+            for (Map.Entry<String, List<String>> group
+                : groupedDefinitions.entrySet()) {
+
+                if (!group.getValue().isEmpty()) {
+                    definitionGroups.add(
+                        new DefinitionGroup(
+                            group.getKey(),
+                            group.getValue()
+                        )
+                    );
+                }
+            }
+
+
             StringBuilder formattedMeaning = new StringBuilder();
 
             for (Map.Entry<String, List<String>> group
@@ -175,7 +193,11 @@ public class DictionaryApiDataAccessObject
             }
 
             return Optional.of(
-                    new Word(foundWord, formattedMeaning.toString().trim())
+                new Word(
+                    foundWord,
+                    formattedMeaning.toString().trim(),
+                    definitionGroups
+                )
             );
 
         } catch (IOException exception) {
