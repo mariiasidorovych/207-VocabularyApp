@@ -6,6 +6,7 @@ package interface_adaptor.flashcard;
 public class FlashcardState {
 
     private String display = "";
+    private boolean showingDefinitions;
 
     public void setDisplay(String display) {
         this.display = display;
@@ -15,4 +16,11 @@ public class FlashcardState {
         return display;
     }
 
+    public void setShowingDefinitions(boolean showingDefinitions) {
+        this.showingDefinitions = showingDefinitions;
+    }
+
+    public boolean isShowingDefinitions() {
+        return showingDefinitions;
+    }
 }

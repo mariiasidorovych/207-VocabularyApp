@@ -2,7 +2,7 @@ package app;
 
 import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
-import data_access.UserDataAccessObject;
+import data_access.SavedVocabularyFlashcardAdapter;
 import entity.QuizResult;
 
 import interface_adaptor.flashcard.FlashcardController;
@@ -119,7 +119,7 @@ public class Main {
 
     FlashcardInputBoundary flashcardInteractor =
         new FlashcardInteractor(
-            new UserDataAccessObject(""),
+            new SavedVocabularyFlashcardAdapter(savedVocabulary),
             flashcardPresenter
         );
 
@@ -180,6 +180,8 @@ public class Main {
     tabs.addChangeListener(event -> {
       if (tabs.getSelectedComponent() == analyticsView) {
         analyticsController.execute();
+      } else if (tabs.getSelectedComponent() == flashcardView) {
+        flashcardController.executeRefresh();
       }
     });
 

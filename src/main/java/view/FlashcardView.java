@@ -27,6 +27,9 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
     private final FlashcardViewModel flashcardViewModel;
 
     private final JLabel wordField;
+    private final DefinitionSectionsPanel definitionsPanel;
+    private final CardLayout faceLayout;
+    private final JPanel faceContainer;
 
     private final JButton flip;
     private final JButton next;
@@ -103,14 +106,105 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                 Integer.MAX_VALUE, Integer.MAX_VALUE
         ));
         chartCard.setPreferredSize(new Dimension(800, 250));
-        wordField = new JLabel("");
+
+// switch between the front and back of the flashcard
+        faceLayout = new CardLayout();
+        faceContainer = new JPanel(faceLayout);
+        faceContainer.setOpaque(false);
+
+
+        // FRONT: Styled vocabulary study card
+        JPanel frontPanel = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                super.paintComponent(graphics);
+
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setPaint(new GradientPaint(
+                    0, 0, new Color(250, 242, 255),
+                    0, getHeight(), Color.WHITE
+                ));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.dispose();
+            }
+        };
+        frontPanel.setOpaque(false);
+
+        JPanel frontContent = new JPanel();
+        frontContent.setOpaque(false);
+        frontContent.setLayout(
+            new BoxLayout(frontContent, BoxLayout.Y_AXIS)
+        );
+
+        // Small lavender label
+        JLabel badge = new JLabel("VOCABULARY PRACTICE");
+        badge.setFont(new Font("Georgia", Font.BOLD, 14));
+        badge.setForeground(PLUM);
+        badge.setBackground(LAVENDER);
+        badge.setOpaque(true);
+        badge.setBorder(new EmptyBorder(10, 20, 10, 20));
+        badge.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Large vocabulary word
+        wordField = new JLabel("", SwingConstants.CENTER);
         wordField.setForeground(PLUM);
-        wordField.setFont(wordField.getFont().deriveFont(Font.BOLD, 17f));
-        JPanel chartHeading = new JPanel();
-        chartHeading.setOpaque(false);
-        chartHeading.setLayout(new BoxLayout(chartHeading, BoxLayout.Y_AXIS));
-        chartHeading.add(wordField);
-        chartCard.add(chartHeading, BorderLayout.CENTER);
+        wordField.setFont(new Font("Georgia", Font.BOLD, 60));
+        wordField.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Decorative purple line
+        JPanel accentLine = new JPanel();
+        accentLine.setBackground(PLUM);
+        accentLine.setPreferredSize(new Dimension(80, 3));
+        accentLine.setMaximumSize(new Dimension(80, 3));
+        accentLine.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Study prompt
+        JLabel question = new JLabel(
+            "Can you recall the meaning?"
+        );
+        question.setFont(new Font("Georgia", Font.BOLD, 20));
+        question.setForeground(DARK);
+        question.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel hint = new JLabel(
+            "Press Flip to reveal the definitions"
+        );
+        hint.setFont(new Font("Georgia", Font.PLAIN, 15));
+        hint.setForeground(MUTED);
+        hint.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        frontContent.add(badge);
+        frontContent.add(Box.createVerticalStrut(35));
+        frontContent.add(wordField);
+        frontContent.add(Box.createVerticalStrut(25));
+        frontContent.add(accentLine);
+        frontContent.add(Box.createVerticalStrut(25));
+        frontContent.add(question);
+        frontContent.add(Box.createVerticalStrut(12));
+        frontContent.add(hint);
+
+        frontPanel.add(frontContent);
+        faceContainer.add(frontPanel, "front");
+
+
+// BACK: reuse the design from UC1
+        definitionsPanel = new DefinitionSectionsPanel();
+        definitionsPanel.setBorder(new EmptyBorder(14, 16, 14, 16));
+
+        JScrollPane definitionsScroll = new JScrollPane(definitionsPanel);
+        definitionsScroll.setBorder(BorderFactory.createEmptyBorder());
+        definitionsScroll.getViewport().setBackground(Color.WHITE);
+        definitionsScroll.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+        definitionsScroll.getVerticalScrollBar().setUnitIncrement(18);
+
+        faceContainer.add(definitionsScroll, "back");
+
+        chartCard.add(faceContainer, BorderLayout.CENTER);
+        faceLayout.show(faceContainer, "front");
+
+
         content.add(chartCard);
 
         JPanel buttons = new JPanel(new GridLayout(1, 3, 16, 0));
@@ -170,12 +264,22 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
     @Override
     public void stateChanged() {
         FlashcardState currState = flashcardViewModel.getState();
-        wordField.setText(currState.getDisplay());
+
+        if (currState.isShowingDefinitions()) {
+            definitionsPanel.setDefinitions(currState.getDisplay());
+            faceLayout.show(faceContainer, "back");
+        } else {
+            wordField.setText(currState.getDisplay());
+            faceLayout.show(faceContainer, "front");
+        }
     }
 
-    public void setFlashcardController(FlashcardController flashcardController) {
+
+    public void setFlashcardController(
+        FlashcardController flashcardController) {
+
         this.flashcardController = flashcardController;
-        this.flashcardController.executeNext("");
+        this.flashcardController.executeRefresh();
     }
 
     private static class RoundedCard extends JPanel {
