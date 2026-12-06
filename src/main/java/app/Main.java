@@ -5,41 +5,43 @@ import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
 import data_access.UserDataAccessObject;
-import entity.QuizResult;
-
 import interface_adaptor.flashcard.FlashcardController;
 import interface_adaptor.flashcard.FlashcardPresenter;
 import interface_adaptor.flashcard.FlashcardViewModel;
 import interface_adaptor.learning_analytics.AnalyticsController;
 import interface_adaptor.learning_analytics.AnalyticsPresenter;
 import interface_adaptor.learning_analytics.AnalyticsViewModel;
-import interface_adaptor.vocab_quiz.QuizController;
-import interface_adaptor.vocab_quiz.QuizPresenter;
-import interface_adaptor.vocab_quiz.QuizViewModel;
 import interface_adaptor.save_vocab.VocabController;
 import interface_adaptor.save_vocab.VocabPresenter;
 import interface_adaptor.save_vocab.VocabViewModel;
-
+import interface_adaptor.vocab_quiz.QuizController;
+import interface_adaptor.vocab_quiz.QuizPresenter;
+import interface_adaptor.vocab_quiz.QuizViewModel;
 import use_case.flashcard.FlashcardInputBoundary;
 import use_case.flashcard.FlashcardInteractor;
 import use_case.learning_analytics.AnalyticsDataAccessInterface;
 import use_case.learning_analytics.AnalyticsInteractor;
-import use_case.vocab_quiz.QuizInputBoundary;
-import use_case.vocab_quiz.QuizInteractor;
 import use_case.save_vocab.SavedVocabularyDataAccessInterface;
 import use_case.save_vocab.VocabInteractor;
-
+import use_case.vocab_quiz.QuizInputBoundary;
+import use_case.vocab_quiz.QuizInteractor;
 import view.AnalyticsView;
 import view.DiscoverView;
 import view.FlashcardView;
-import view.QuizView;
 import view.LandingView;
+import view.QuizView;
 
-import javax.swing.*;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.plaf.FontUIResource;
-import java.awt.*;
-import java.util.Collections;
-import java.util.List;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagLayout;
 
 public class Main {
 
