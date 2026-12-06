@@ -1,15 +1,9 @@
 package view;
 
-import data_access.UserDataAccessObject;
 import interface_adaptor.flashcard.FlashcardState;
 import interface_adaptor.flashcard.FlashcardViewModel;
 import interface_adaptor.flashcard.FlashcardViewModelListener;
 import interface_adaptor.flashcard.FlashcardController;
-
-//for temp main method
-import interface_adaptor.flashcard.FlashcardPresenter;
-import use_case.flashcard.FlashcardInputBoundary;
-import use_case.flashcard.FlashcardInteractor;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -32,7 +26,7 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
 
     private final FlashcardViewModel flashcardViewModel;
 
-    private final JLabel wordField = new JLabel();
+    private final JLabel wordField;
 
     private final JButton flip;
     private final JButton next;
@@ -89,15 +83,49 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
         heading.add(subtitle);
         header.add(heading, BorderLayout.WEST);
 
-        wordField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Critical: a BoxLayout must not stretch the header vertically.
+        // Otherwise it creates the huge blank gap above the stat cards.
+        header.setMaximumSize(new Dimension(
+                Integer.MAX_VALUE, header.getPreferredSize().height
+        ));
 
-        final JPanel buttons = new JPanel();
+        content.add(header);
+        content.add(Box.createVerticalStrut(26));
+
+        RoundedCard chartCard = new RoundedCard(Color.WHITE);
+        chartCard.setLayout(new BorderLayout(0, 14));
+        chartCard.setBorder(new EmptyBorder(22, 26, 26, 26));
+        chartCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+        // The chart grows to use spare vertical space on full-screen Macs,
+        // while the page scrolls normally on smaller laptop windows.
+        chartCard.setMinimumSize(new Dimension(0, 245));
+        chartCard.setMaximumSize(new Dimension(
+                Integer.MAX_VALUE, Integer.MAX_VALUE
+        ));
+        chartCard.setPreferredSize(new Dimension(800, 250));
+        wordField = new JLabel("");
+        wordField.setForeground(PLUM);
+        wordField.setFont(wordField.getFont().deriveFont(Font.BOLD, 17f));
+        JPanel chartHeading = new JPanel();
+        chartHeading.setOpaque(false);
+        chartHeading.setLayout(new BoxLayout(chartHeading, BoxLayout.Y_AXIS));
+        chartHeading.add(wordField);
+        chartCard.add(chartHeading, BorderLayout.CENTER);
+        content.add(chartCard);
+
+        JPanel buttons = new JPanel(new GridLayout(1, 3, 16, 0));
+        buttons.setOpaque(false);
+        buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 156));
+        buttons.setPreferredSize(new Dimension(800, 156));
         cancel = new OutlineButton("Cancel");
         buttons.add(cancel);
         next = new OutlineButton("Next");
         buttons.add(next);
         flip = new OutlineButton("Flip");
         buttons.add(flip);
+        content.add(buttons);
+        content.add(Box.createVerticalStrut(24));
 
         flip.addActionListener(
                 new ActionListener() {
@@ -123,10 +151,12 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
 
         cancel.addActionListener(this);
 
-        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        this.add(title);
-        this.add(wordField);
-        this.add(buttons);
+        JScrollPane scroll = new JScrollPane(content);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(BACKGROUND);
+        scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
+        add(scroll, BorderLayout.CENTER);
     }
 
     /**
@@ -145,6 +175,35 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
 
     public void setFlashcardController(FlashcardController flashcardController) {
         this.flashcardController = flashcardController;
+        this.flashcardController.executeNext("");
+    }
+
+    private static class RoundedCard extends JPanel {
+        private final Color fill;
+
+        RoundedCard(Color fill) {
+            this.fill = fill;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+
+            g.setColor(new Color(30, 21, 48, 13));
+            g.fillRoundRect(3, 5, w - 6, h - 8, 22, 22);
+            g.setColor(fill);
+            g.fillRoundRect(1, 1, w - 5, h - 8, 22, 22);
+            g.setColor(BORDER);
+            g.setStroke(new BasicStroke(1f));
+            g.drawRoundRect(1, 1, w - 6, h - 9, 22, 22);
+            g.dispose();
+        }
     }
 
     private static class DashboardColumn extends JPanel implements Scrollable {
@@ -211,29 +270,5 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                 }
             });
         }
-    }
-    /**
-     * temp main method for testing
-     * @param args unneeded
-     */
-    public static void main(String[] args) {
-        final JFrame application = new JFrame("User Login Example");
-        application.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-
-        FlashcardViewModel flashcardViewModel = new FlashcardViewModel();
-        FlashcardView flashcardView = new FlashcardView(flashcardViewModel);
-
-        application.add(flashcardView);
-
-        FlashcardPresenter flashcardPresenter = new FlashcardPresenter(flashcardViewModel);
-        FlashcardInputBoundary flashcardInteractor = new FlashcardInteractor(new UserDataAccessObject(""), flashcardPresenter);
-        FlashcardController flashcardController = new FlashcardController(flashcardInteractor);
-
-        flashcardView.setFlashcardController(flashcardController);
-        flashcardView.flashcardController.executeNext("");
-
-        application.pack();
-        application.setLocationRelativeTo(null);
-        application.setVisible(true);
     }
 }
