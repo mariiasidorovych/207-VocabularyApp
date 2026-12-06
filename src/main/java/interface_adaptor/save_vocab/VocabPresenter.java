@@ -1,6 +1,6 @@
 package interface_adaptor.save_vocab;
 
-import entity.DefinitionGroup;
+import use_case.save_vocab.DefinitionOutputData;
 import use_case.save_vocab.VocabOutputBoundary;
 import use_case.save_vocab.VocabOutputData;
 
@@ -43,7 +43,7 @@ public class VocabPresenter implements VocabOutputBoundary {
   }
 
   private String formatDefinitions(
-      List<DefinitionGroup> groups,
+      List<DefinitionOutputData> groups,
       String fallbackMeaning) {
 
     if (groups.isEmpty()) {
@@ -52,7 +52,7 @@ public class VocabPresenter implements VocabOutputBoundary {
 
     StringBuilder formatted = new StringBuilder();
 
-    for (DefinitionGroup group : groups) {
+    for (DefinitionOutputData group : groups) {
       if (group.getDefinitions().isEmpty()) {
         continue;
       }

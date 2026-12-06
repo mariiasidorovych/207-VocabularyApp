@@ -1,13 +1,12 @@
 package use_case.save_vocab;
 
-import entity.DefinitionGroup;
 import java.util.List;
 
 public class VocabOutputData {
 
   private final String word;
   private final String meaning;
-  private final List<DefinitionGroup> definitionGroups;
+  private final List<DefinitionOutputData> definitionGroups;
 
   public VocabOutputData(String word, String meaning) {
     this(word, meaning, List.of());
@@ -16,7 +15,7 @@ public class VocabOutputData {
   public VocabOutputData(
       String word,
       String meaning,
-      List<DefinitionGroup> definitionGroups) {
+      List<DefinitionOutputData> definitionGroups) {
 
     this.word = word;
     this.meaning = meaning;
@@ -31,7 +30,7 @@ public class VocabOutputData {
     return meaning;
   }
 
-  public List<DefinitionGroup> getDefinitionGroups() {
+  public List<DefinitionOutputData> getDefinitionGroups() {
     return definitionGroups;
   }
 }

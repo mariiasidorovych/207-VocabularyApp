@@ -1,6 +1,8 @@
 package use_case.save_vocab;
 
 import entity.Word;
+import entity.DefinitionGroup;
+import java.util.ArrayList;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +25,7 @@ public class VocabInteractor implements VocabInputBoundary {
         this.outputBoundary = outputBoundary;
     }
 
+
     @Override
     public void searchWord(String word) {
         selectedWord = null;
@@ -33,19 +36,34 @@ public class VocabInteractor implements VocabInputBoundary {
             if (result.isPresent()) {
                 selectedWord = result.get();
 
+                List<DefinitionOutputData> groups = new ArrayList<>();
+
+                for (DefinitionGroup group
+                    : selectedWord.getDefinitionGroups()) {
+
+                    groups.add(
+                        new DefinitionOutputData(
+                            group.getPartOfSpeech(),
+                            group.getDefinitions()
+                        )
+                    );
+                }
+
                 VocabOutputData outputData =
                     new VocabOutputData(
                         selectedWord.getWord(),
                         selectedWord.getMeaning(),
-                        selectedWord.getDefinitionGroups()
+                        groups
                     );
 
                 outputBoundary.prepareSearchSuccessView(outputData);
+
             } else {
                 outputBoundary.prepareSearchFailView(
                     "Word not found."
                 );
             }
+
         } catch (IllegalStateException exception) {
             outputBoundary.prepareSearchFailView(
                 "Unable to search for the word: "
@@ -53,6 +71,7 @@ public class VocabInteractor implements VocabInputBoundary {
             );
         }
     }
+
 
     @Override
     public void saveSelectedWord() {

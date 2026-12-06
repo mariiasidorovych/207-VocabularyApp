@@ -1,6 +1,6 @@
 package interface_adaptor.save_vocab;
 
-import entity.DefinitionGroup;
+import use_case.save_vocab.DefinitionOutputData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import use_case.save_vocab.VocabOutputData;
@@ -22,16 +22,17 @@ class VocabPresenterTest {
     presenter = new VocabPresenter(viewModel);
   }
 
+
   @Test
   void searchSuccessFormatsDefinitionGroups() {
-    DefinitionGroup group = new DefinitionGroup(
+    DefinitionOutputData group = new DefinitionOutputData(
         "noun",
         List.of("A young cat.", "A small feline.")
     );
 
     VocabOutputData outputData = new VocabOutputData(
         "kitten",
-        "A young cat.",
+        "A young cat",
         List.of(group)
     );
 
@@ -44,6 +45,7 @@ class VocabPresenterTest {
     );
     assertFalse(viewModel.isError());
   }
+
 
   @Test
   void searchFailureUpdatesViewModel() {
