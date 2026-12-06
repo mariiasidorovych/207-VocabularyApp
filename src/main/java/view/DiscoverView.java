@@ -1,13 +1,11 @@
 package view;
 
-import entity.Word;
 import interface_adaptor.save_vocab.VocabController;
 import interface_adaptor.save_vocab.VocabViewModel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 public class DiscoverView extends JPanel {
@@ -39,7 +37,6 @@ public class DiscoverView extends JPanel {
     private final DefinitionSectionsPanel definitionsPanel =
             new DefinitionSectionsPanel();
 
-    private Word currentWord;
 
     public DiscoverView(
         VocabController controller,
@@ -175,32 +172,41 @@ public class DiscoverView extends JPanel {
 
     }
 
+
     private void updateFromViewModel() {
         String word = viewModel.getWord();
+        String message = viewModel.getMessage();
 
         if (!word.isBlank()) {
             wordLabel.setText(word);
+
             definitionsPanel.setDefinitions(
                 viewModel.getMeaning()
             );
-        } else if (viewModel.isError()) {
-            wordLabel.setText("No results");
-            definitionsPanel.showMessage(
-                "No definition found. Try another word."
-            );
+
+            saveButton.setEnabled(true);
+        } else {
+            saveButton.setEnabled(false);
+
+            if (viewModel.isError()) {
+                wordLabel.setText("No results");
+                definitionsPanel.showMessage(
+                    "No definition found. Try another word."
+                );
+            }
         }
 
-        if (!viewModel.getMessage().isBlank()) {
+        if (!message.isBlank()) {
             Color statusColor = viewModel.isError()
-                ? new Color(220, 38, 38)
+                ? Color.RED
                 : GREEN;
 
-            showStatus(
-                viewModel.getMessage(),
-                statusColor
-            );
+            showStatus(message, statusColor);
+        } else if (!word.isBlank()) {
+            showStatus("Word found!", GREEN);
         }
     }
+
 
     private void search() {
         String query = searchField.getText().trim();
@@ -210,7 +216,6 @@ public class DiscoverView extends JPanel {
             return;
         }
 
-        currentWord = null;
         saveButton.setEnabled(false);
         searchButton.setEnabled(false);
         searchField.setEnabled(false);
@@ -219,76 +224,46 @@ public class DiscoverView extends JPanel {
         definitionsPanel.showMessage("Searching definitions...");
         showStatus("Looking up your word...", PRIMARY_BLUE);
 
-        SwingWorker<Optional<Word>, Void> worker =
-                new SwingWorker<>() {
+        SwingWorker<Void, Void> worker = new SwingWorker<>() {
 
-                    @Override
-                    protected Optional<Word> doInBackground() {
-                        return controller.searchWord(query);
-                    }
+            @Override
+            protected Void doInBackground() {
+                controller.searchWord(query);
+                return null;
+            }
 
-                    @Override
-                    protected void done() {
-                        searchButton.setEnabled(true);
-                        searchField.setEnabled(true);
+            @Override
+            protected void done() {
+                searchButton.setEnabled(true);
+                searchField.setEnabled(true);
 
-                        try {
-                            Optional<Word> result = get();
-
-                            if (result.isPresent()) {
-                                currentWord = result.get();
-
-                                wordLabel.setText(currentWord.getWord());
-
-                                definitionsPanel.setDefinitions(
-                                        currentWord.getMeaning()
-                                );
-
-                                saveButton.setEnabled(true);
-                                showStatus("Word found!", GREEN);
-                            } else {
-                                wordLabel.setText("No results");
-                                definitionsPanel.showMessage(
-                                        "No definition found. Try another word."
-                                );
-                                showStatus(
-                                        "Word not found.",
-                                        new Color(220, 38, 38)
-                                );
-                            }
-                        } catch (InterruptedException exception) {
-                            Thread.currentThread().interrupt();
-                            wordLabel.setText("Search interrupted");
-                            showStatus("Search interrupted.", Color.RED);
-                        } catch (ExecutionException exception) {
-                            wordLabel.setText("Something went wrong");
-                            showStatus(
-                                    "Could not retrieve a definition. Try again.",
-                                    new Color(220, 38, 38)
-                            );
-                        }
-                    }
-                };
+                try {
+                    get();
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                    showStatus("Search interrupted.", Color.RED);
+                } catch (ExecutionException exception) {
+                    wordLabel.setText("Something went wrong");
+                    showStatus(
+                        "Could not retrieve a definition. Try again.",
+                        Color.RED
+                    );
+                }
+            }
+        };
 
         worker.execute();
     }
 
+
     private void saveWord() {
-        if (currentWord == null) {
+        if (viewModel.getWord().isBlank()) {
             return;
         }
 
-        boolean saved = controller.saveWord(currentWord);
-
-        if (saved) {
-            showStatus("Word saved successfully!", GREEN);
-        } else {
-            showStatus(
-                    "This word is already saved.",
-                    new Color(234, 88, 12)
-            );
-        }
+        controller.saveSelectedWord();
     }
+
 
     private void showStatus(String message, Color color) {
         statusLabel.setText(message);

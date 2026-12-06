@@ -1,6 +1,7 @@
 package use_case.save_vocab;
 
 import entity.Word;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -9,6 +10,8 @@ public class VocabInteractor implements VocabInputBoundary {
     private final DictionaryLookupDataAccessInterface dictionary;
     private final SavedVocabularyDataAccessInterface savedVocabulary;
     private final VocabOutputBoundary outputBoundary;
+
+    private Word selectedWord;
 
     public VocabInteractor(
         DictionaryLookupDataAccessInterface dictionary,
@@ -21,65 +24,64 @@ public class VocabInteractor implements VocabInputBoundary {
     }
 
     @Override
-    public Optional<Word> searchWord(String word) {
+    public void searchWord(String word) {
+        selectedWord = null;
+
         try {
             Optional<Word> result = dictionary.lookupWord(word);
 
             if (result.isPresent()) {
-                Word foundWord = result.get();
+                selectedWord = result.get();
 
-                VocabOutputData outputData = new VocabOutputData(
-                    foundWord.getWord(),
-                    foundWord.getMeaning()
-                );
+                VocabOutputData outputData =
+                    new VocabOutputData(
+                        selectedWord.getWord(),
+                        selectedWord.getMeaning()
+                    );
 
                 outputBoundary.prepareSearchSuccessView(outputData);
-            }
-            else {
+            } else {
                 outputBoundary.prepareSearchFailView(
                     "Word not found."
                 );
             }
-
-            return result;
-        }
-        catch (IllegalStateException exception) {
+        } catch (IllegalStateException exception) {
             outputBoundary.prepareSearchFailView(
                 "Unable to search for the word: "
                     + exception.getMessage()
             );
-            return Optional.empty();
         }
     }
 
     @Override
-    public boolean saveWord(Word word) {
+    public void saveSelectedWord() {
+        if (selectedWord == null) {
+            outputBoundary.prepareSaveFailView(
+                "Search for a word before saving."
+            );
+            return;
+        }
+
         try {
-            boolean saved = savedVocabulary.saveWord(word);
+            boolean saved = savedVocabulary.saveWord(selectedWord);
 
             if (saved) {
                 outputBoundary.prepareSaveSuccessView(
                     "Word saved successfully!"
                 );
-            }
-            else {
+            } else {
                 outputBoundary.prepareSaveFailView(
                     "This word is already saved."
                 );
             }
-
-            return saved;
-        }
-        catch (IllegalStateException exception) {
+        } catch (IllegalStateException exception) {
             outputBoundary.prepareSaveFailView(
                 "Unable to save the word: "
                     + exception.getMessage()
             );
-            return false;
         }
     }
 
-    @Override
     public List<Word> getSavedWords() {
         return savedVocabulary.getSavedWords();
     }

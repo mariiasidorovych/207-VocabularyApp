@@ -1,9 +1,6 @@
 package interface_adaptor.save_vocab;
 
-import entity.Word;
 import use_case.save_vocab.VocabInputBoundary;
-
-import java.util.Optional;
 
 public class VocabController {
 
@@ -13,11 +10,11 @@ public class VocabController {
         this.interactor = interactor;
     }
 
-    public Optional<Word> searchWord(String word) {
-        return interactor.searchWord(word);
+    public void searchWord(String word) {
+        interactor.searchWord(word);
     }
 
-    public boolean saveWord(Word word) {
-        return interactor.saveWord(word);
+    public void saveSelectedWord() {
+        interactor.saveSelectedWord();
     }
 }
