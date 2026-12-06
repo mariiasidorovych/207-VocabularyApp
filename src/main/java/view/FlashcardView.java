@@ -30,7 +30,6 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
 
     private final JButton flip;
     private final JButton next;
-    private final JButton cancel;
     private FlashcardController flashcardController = null;
 
     public FlashcardView(FlashcardViewModel flashcardViewModel) {
@@ -117,10 +116,7 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
         buttons.setOpaque(false);
         buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
         buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 156));
-        buttons.setPreferredSize(new Dimension(800, 156));
-        cancel = new OutlineButton("Cancel");
-        cancel.addActionListener(this);
-        buttons.add(cancel);
+        buttons.setPreferredSize(new Dimension(800, 100));
         next = new OutlineButton("Next");
         next.addActionListener(
                 new ActionListener() {
@@ -132,7 +128,10 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                     }
                 }
         );
-        buttons.add(next);
+        JPanel nextArea = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        nextArea.setOpaque(false);
+        nextArea.add(next);
+        buttons.add(nextArea);
         flip = new OutlineButton("Flip");
         flip.addActionListener(
                 new ActionListener() {
@@ -144,12 +143,12 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                     }
                 }
         );
-        buttons.add(flip);
+        JPanel flipArea = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        flipArea.setOpaque(false);
+        flipArea.add(flip);
+        buttons.add(flipArea);
         content.add(buttons);
         content.add(Box.createVerticalStrut(24));
-
-
-
 
         JScrollPane scroll = new JScrollPane(content);
         scroll.setBorder(null);
