@@ -34,7 +34,8 @@ public class QuizInteractor implements QuizInputBoundary {
             presenter.presentError("Save at least 4 words before taking a quiz.");
             return;
         }
-        questions = buildQuestions(words, numQuestions);
+        int total = Math.min(numQuestions, words.size());
+        questions = buildQuestions(words, total);
         currentIndex = 0;
         score = 0;
         presenter.presentQuestion(toOutput(questions.get(0), false));
