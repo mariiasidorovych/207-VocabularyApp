@@ -3,6 +3,7 @@ package app;
 import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
+import data_access.UserDataAccessObject;
 import entity.QuizResult;
 
 import interface_adaptor.flashcard.FlashcardController;
