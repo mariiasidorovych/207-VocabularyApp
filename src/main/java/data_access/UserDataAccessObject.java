@@ -3,11 +3,12 @@ package data_access;
 import entity.Deck;
 import entity.DeckFactory;
 import use_case.flashcard.FlashcardUserDataAccessInterface;
+import use_case.vocab_quiz.QuizDataAccessInterface;
 
 import java.util.HashMap;
 import java.util.Map;
 
-public class UserDataAccessObject implements FlashcardUserDataAccessInterface {
+public class UserDataAccessObject implements FlashcardUserDataAccessInterface, QuizDataAccessInterface {
     private String databaseName;
 
     public UserDataAccessObject(String databaseName){
