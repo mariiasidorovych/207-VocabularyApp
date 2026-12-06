@@ -23,6 +23,8 @@ public class QuizView extends JPanel {
     private final JLabel congratulationsLabel = new JLabel();
     private final JLabel questionLabel = new JLabel();
     private final JLabel feedbackLabel = new JLabel();
+    private final JPanel feedbackPanel = new ResultCard();
+    private final JTextArea feedbackDetail = new JTextArea();
     private final JLabel scoreLabel = new JLabel();
     private final CardLayout contentLayout = new CardLayout();
     private final JPanel contentPanel = new JPanel(contentLayout);
@@ -160,10 +162,26 @@ public class QuizView extends JPanel {
         JPanel bottomPanel = new JPanel(new BorderLayout(0, 14));
         bottomPanel.setOpaque(false);
 
-        JPanel messagePanel = new JPanel(new GridLayout(2, 1, 0, 4));
-        messagePanel.setOpaque(false);
-        messagePanel.add(feedbackLabel);
-        messagePanel.add(scoreLabel);
+
+        feedbackPanel.setLayout(new BorderLayout(0, 8));
+        feedbackPanel.setBorder(
+            BorderFactory.createEmptyBorder(20, 25, 20, 25)
+        );
+
+        feedbackLabel.setFont(new Font("Georgia", Font.BOLD, 25));
+
+        feedbackDetail.setFont(new Font("Georgia", Font.PLAIN, 17));
+        feedbackDetail.setForeground(new Color(65, 38, 82));
+        feedbackDetail.setEditable(false);
+        feedbackDetail.setOpaque(false);
+        feedbackDetail.setLineWrap(true);
+        feedbackDetail.setWrapStyleWord(true);
+        feedbackDetail.setFocusable(false);
+
+        feedbackPanel.add(feedbackLabel, BorderLayout.NORTH);
+        feedbackPanel.add(feedbackDetail, BorderLayout.CENTER);
+        feedbackPanel.setVisible(false);
+
 
         JPanel controlsRow = new JPanel(new BorderLayout(16, 0));
         controlsRow.setOpaque(false);
@@ -198,7 +216,7 @@ public class QuizView extends JPanel {
         controlsRow.add(startPanel, BorderLayout.WEST);
         controlsRow.add(nextButton, BorderLayout.EAST);
 
-        bottomPanel.add(messagePanel, BorderLayout.NORTH);
+        bottomPanel.add(feedbackPanel, BorderLayout.NORTH);
         bottomPanel.add(controlsRow, BorderLayout.SOUTH);
 
 
@@ -316,7 +334,28 @@ public class QuizView extends JPanel {
             }
         }
 
-        feedbackLabel.setText(state.getFeedback());
+
+        feedbackPanel.setVisible(state.isAnswered());
+
+        if (state.isAnswered()) {
+            boolean correct = state.getFeedback().startsWith("Correct!");
+
+            if (correct) {
+                feedbackLabel.setText("✓  Correct!");
+                feedbackLabel.setForeground(new Color(43, 116, 75));
+                feedbackDetail.setText("You got that one right!");
+            } else {
+                feedbackLabel.setText("✗  Not quite!");
+                feedbackLabel.setForeground(new Color(163, 73, 114));
+                feedbackDetail.setText(
+                    state.getFeedback().replace(
+                        "Incorrect. The answer is: ",
+                        "Correct answer: "
+                    )
+                );
+            }
+        }
+
         scoreLabel.setText("");
         boolean isLastQuestion =
             state.getCurrentQuestion() >= state.getTotalQuestions();
@@ -330,6 +369,7 @@ public class QuizView extends JPanel {
     }
 
     private void showIdle(String message) {
+        feedbackPanel.setVisible(false);
         headerPanel.setVisible(false);
         contentLayout.show(contentPanel, "welcome");
         welcomeMessageLabel.setText(message);
@@ -454,6 +494,7 @@ public class QuizView extends JPanel {
     }
 
     private void showFinished(QuizState state) {
+        feedbackPanel.setVisible(false);
         headerPanel.setVisible(true);
         statusLabel.setText("QUIZ COMPLETE");
         questionLabel.setText("Here's how you did!");
