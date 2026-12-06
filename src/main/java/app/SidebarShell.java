@@ -13,7 +13,7 @@ public class SidebarShell extends JPanel {
     private static final Color CREAM = new Color(247, 242, 240);
     private static final Color LAVENDER = new Color(206, 128, 122);
     private static final String[] PAGE_NAMES = {
-            "Discover", "Flashcards", "Quiz", "Analytics"
+        "Home", "Discover", "Flashcards", "Quiz", "Analytics"
     };
 
     public SidebarShell(JTabbedPane tabs) {
