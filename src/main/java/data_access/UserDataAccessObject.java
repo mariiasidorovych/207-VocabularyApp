@@ -14,11 +14,10 @@ import java.util.Map;
 
 public class UserDataAccessObject implements FlashcardUserDataAccessInterface,
         QuizDataAccessInterface {
-    private String databaseName;
     private final List<QuizResult> quizResults = new ArrayList<>();
 
     public UserDataAccessObject(String databaseName) {
-        this.databaseName = databaseName;
+        // unused
     }
 
     @Override
@@ -41,6 +40,10 @@ public class UserDataAccessObject implements FlashcardUserDataAccessInterface,
     @Override
     public void saveQuizResult(QuizResult result) {
         quizResults.add(result);
+    }
+
+    public List<QuizResult> getQuizResults() {
+        return List.copyOf(quizResults);
     }
 
     public Map<String,String> databaseSim(){
