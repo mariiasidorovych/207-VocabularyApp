@@ -27,6 +27,9 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
     private final FlashcardViewModel flashcardViewModel;
 
     private final JLabel wordField;
+    private final DefinitionSectionsPanel definitionsPanel;
+    private final CardLayout faceLayout;
+    private final JPanel faceContainer;
 
     private final JButton flip;
     private final JButton next;
@@ -102,14 +105,39 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
                 Integer.MAX_VALUE, Integer.MAX_VALUE
         ));
         chartCard.setPreferredSize(new Dimension(800, 250));
-        wordField = new JLabel("");
+
+// switch between the front and back of the flashcard
+        faceLayout = new CardLayout();
+        faceContainer = new JPanel(faceLayout);
+        faceContainer.setOpaque(false);
+
+// FRONT: word centered and large
+        wordField = new JLabel("", SwingConstants.CENTER);
         wordField.setForeground(PLUM);
-        wordField.setFont(wordField.getFont().deriveFont(Font.BOLD, 17f));
-        JPanel chartHeading = new JPanel();
-        chartHeading.setOpaque(false);
-        chartHeading.setLayout(new BoxLayout(chartHeading, BoxLayout.Y_AXIS));
-        chartHeading.add(wordField);
-        chartCard.add(chartHeading, BorderLayout.CENTER);
+        wordField.setFont(new Font("Georgia", Font.BOLD, 46));
+        wordField.setHorizontalAlignment(SwingConstants.CENTER);
+        wordField.setVerticalAlignment(SwingConstants.CENTER);
+
+        faceContainer.add(wordField, "front");
+
+// BACK: reuse the design from UC1
+        definitionsPanel = new DefinitionSectionsPanel();
+        definitionsPanel.setBorder(new EmptyBorder(14, 16, 14, 16));
+
+        JScrollPane definitionsScroll = new JScrollPane(definitionsPanel);
+        definitionsScroll.setBorder(BorderFactory.createEmptyBorder());
+        definitionsScroll.getViewport().setBackground(Color.WHITE);
+        definitionsScroll.setHorizontalScrollBarPolicy(
+            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+        definitionsScroll.getVerticalScrollBar().setUnitIncrement(18);
+
+        faceContainer.add(definitionsScroll, "back");
+
+        chartCard.add(faceContainer, BorderLayout.CENTER);
+        faceLayout.show(faceContainer, "front");
+
+
         content.add(chartCard);
 
         JPanel buttons = new JPanel(new GridLayout(1, 3, 16, 0));
@@ -169,12 +197,22 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
     @Override
     public void stateChanged() {
         FlashcardState currState = flashcardViewModel.getState();
-        wordField.setText(currState.getDisplay());
+
+        if (currState.isShowingDefinitions()) {
+            definitionsPanel.setDefinitions(currState.getDisplay());
+            faceLayout.show(faceContainer, "back");
+        } else {
+            wordField.setText(currState.getDisplay());
+            faceLayout.show(faceContainer, "front");
+        }
     }
 
-    public void setFlashcardController(FlashcardController flashcardController) {
+
+    public void setFlashcardController(
+        FlashcardController flashcardController) {
+
         this.flashcardController = flashcardController;
-        this.flashcardController.executeNext("");
+        this.flashcardController.executeRefresh();
     }
 
     private static class RoundedCard extends JPanel {
