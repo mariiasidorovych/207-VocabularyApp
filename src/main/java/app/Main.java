@@ -13,6 +13,8 @@ import use_case.save_vocab.SavedVocabularyDataAccessInterface;
 import use_case.save_vocab.VocabInteractor;
 import view.AnalyticsView;
 import view.DiscoverView;
+import interface_adaptor.save_vocab.VocabPresenter;
+import interface_adaptor.save_vocab.VocabViewModel;
 
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
@@ -58,8 +60,17 @@ public class Main {
         SavedVocabularyDataAccessInterface savedVocabulary =
                 new JsonSavedVocabularyDataAccessObject();
 
+        VocabViewModel vocabViewModel = new VocabViewModel();
+
+        VocabPresenter vocabPresenter =
+            new VocabPresenter(vocabViewModel);
+
         VocabInteractor vocabInteractor =
-                new VocabInteractor(dictionary, savedVocabulary);
+            new VocabInteractor(
+                dictionary,
+                savedVocabulary,
+                vocabPresenter
+            );
 
         VocabController vocabController =
                 new VocabController(vocabInteractor);
@@ -68,7 +79,10 @@ public class Main {
         JTabbedPane tabs = new JTabbedPane();
 
         // UC1: Real Discover screen
-        tabs.addTab("Discover", new DiscoverView(vocabController));
+        tabs.addTab(
+            "Discover",
+            new DiscoverView(vocabController, vocabViewModel)
+        );
 
         // Existing placeholders until these views are connected
         tabs.addTab("Flashcards", createPanel("Flashcard Study"));

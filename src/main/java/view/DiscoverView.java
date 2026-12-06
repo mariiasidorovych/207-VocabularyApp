@@ -2,6 +2,7 @@ package view;
 
 import entity.Word;
 import interface_adaptor.save_vocab.VocabController;
+import interface_adaptor.save_vocab.VocabViewModel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -16,6 +17,7 @@ public class DiscoverView extends JPanel {
     private static final Color GREEN = new Color(22, 163, 74);
 
     private final VocabController controller;
+    private final VocabViewModel viewModel;
 
     private final JTextField searchField = new JTextField();
     private final JButton searchButton = new ModernButton(
@@ -39,8 +41,12 @@ public class DiscoverView extends JPanel {
 
     private Word currentWord;
 
-    public DiscoverView(VocabController controller) {
+    public DiscoverView(
+        VocabController controller,
+        VocabViewModel viewModel) {
+
         this.controller = controller;
+        this.viewModel = viewModel;
 
         setLayout(new BorderLayout());
 
@@ -160,6 +166,40 @@ public class DiscoverView extends JPanel {
         searchButton.addActionListener(event -> search());
         searchField.addActionListener(event -> search());
         saveButton.addActionListener(event -> saveWord());
+
+        viewModel.addPropertyChangeListener(event -> {
+            if ("state".equals(event.getPropertyName())) {
+                SwingUtilities.invokeLater(this::updateFromViewModel);
+            }
+        });
+
+    }
+
+    private void updateFromViewModel() {
+        String word = viewModel.getWord();
+
+        if (!word.isBlank()) {
+            wordLabel.setText(word);
+            definitionsPanel.setDefinitions(
+                viewModel.getMeaning()
+            );
+        } else if (viewModel.isError()) {
+            wordLabel.setText("No results");
+            definitionsPanel.showMessage(
+                "No definition found. Try another word."
+            );
+        }
+
+        if (!viewModel.getMessage().isBlank()) {
+            Color statusColor = viewModel.isError()
+                ? new Color(220, 38, 38)
+                : GREEN;
+
+            showStatus(
+                viewModel.getMessage(),
+                statusColor
+            );
+        }
     }
 
     private void search() {

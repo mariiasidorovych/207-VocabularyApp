@@ -1,15 +1,15 @@
 package interface_adaptor.save_vocab;
 
 import entity.Word;
-import use_case.save_vocab.VocabInteractor;
+import use_case.save_vocab.VocabInputBoundary;
 
 import java.util.Optional;
 
 public class VocabController {
 
-    private final VocabInteractor interactor;
+    private final VocabInputBoundary interactor;
 
-    public VocabController(VocabInteractor interactor) {
+    public VocabController(VocabInputBoundary interactor) {
         this.interactor = interactor;
     }
 
