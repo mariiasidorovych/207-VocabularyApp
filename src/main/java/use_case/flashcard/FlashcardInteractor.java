@@ -3,6 +3,7 @@ package use_case.flashcard;
 import entity.Deck;
 import entity.DefinitionGroup;
 import entity.Word;
+import java.util.Collections;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,7 +44,15 @@ public class FlashcardInteractor implements FlashcardInputBoundary {
     }
 
     private void executeRefresh() {
-        deck = userDataAccessObject.retrieveSavedWords();
+        // Load saved vocabulary and shuffle a copy
+        List<Word> shuffledWords = new ArrayList<>(
+            userDataAccessObject.retrieveSavedWords().getCards()
+        );
+
+        Collections.shuffle(shuffledWords);
+
+        deck = new Deck(shuffledWords);
+
         currCardIndex = 0;
         showingDefinitions = false;
 
@@ -53,6 +62,7 @@ public class FlashcardInteractor implements FlashcardInputBoundary {
             showCurrentWord();
         }
     }
+
 
     private void executeNext() {
         if (currCardIndex < deck.size() - 1) {

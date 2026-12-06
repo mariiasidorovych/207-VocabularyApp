@@ -111,14 +111,80 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
         faceContainer = new JPanel(faceLayout);
         faceContainer.setOpaque(false);
 
-// FRONT: word centered and large
+
+        // FRONT: Styled vocabulary study card
+        JPanel frontPanel = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                super.paintComponent(graphics);
+
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setPaint(new GradientPaint(
+                    0, 0, new Color(250, 242, 255),
+                    0, getHeight(), Color.WHITE
+                ));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.dispose();
+            }
+        };
+        frontPanel.setOpaque(false);
+
+        JPanel frontContent = new JPanel();
+        frontContent.setOpaque(false);
+        frontContent.setLayout(
+            new BoxLayout(frontContent, BoxLayout.Y_AXIS)
+        );
+
+        // Small lavender label
+        JLabel badge = new JLabel("VOCABULARY PRACTICE");
+        badge.setFont(new Font("Georgia", Font.BOLD, 14));
+        badge.setForeground(PLUM);
+        badge.setBackground(LAVENDER);
+        badge.setOpaque(true);
+        badge.setBorder(new EmptyBorder(10, 20, 10, 20));
+        badge.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Large vocabulary word
         wordField = new JLabel("", SwingConstants.CENTER);
         wordField.setForeground(PLUM);
-        wordField.setFont(new Font("Georgia", Font.BOLD, 46));
-        wordField.setHorizontalAlignment(SwingConstants.CENTER);
-        wordField.setVerticalAlignment(SwingConstants.CENTER);
+        wordField.setFont(new Font("Georgia", Font.BOLD, 60));
+        wordField.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        faceContainer.add(wordField, "front");
+        // Decorative purple line
+        JPanel accentLine = new JPanel();
+        accentLine.setBackground(PLUM);
+        accentLine.setPreferredSize(new Dimension(80, 3));
+        accentLine.setMaximumSize(new Dimension(80, 3));
+        accentLine.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Study prompt
+        JLabel question = new JLabel(
+            "Can you recall the meaning?"
+        );
+        question.setFont(new Font("Georgia", Font.BOLD, 20));
+        question.setForeground(DARK);
+        question.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel hint = new JLabel(
+            "Press Flip to reveal the definitions"
+        );
+        hint.setFont(new Font("Georgia", Font.PLAIN, 15));
+        hint.setForeground(MUTED);
+        hint.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        frontContent.add(badge);
+        frontContent.add(Box.createVerticalStrut(35));
+        frontContent.add(wordField);
+        frontContent.add(Box.createVerticalStrut(25));
+        frontContent.add(accentLine);
+        frontContent.add(Box.createVerticalStrut(25));
+        frontContent.add(question);
+        frontContent.add(Box.createVerticalStrut(12));
+        frontContent.add(hint);
+
+        frontPanel.add(frontContent);
+        faceContainer.add(frontPanel, "front");
+
 
 // BACK: reuse the design from UC1
         definitionsPanel = new DefinitionSectionsPanel();

@@ -19,4 +19,11 @@ public class FlashcardController {
     public void executeNext(String currDisplay){
         inputBoundary.execute(new FlashcardInputData("next", currDisplay));
     }
+
+    public void executeRefresh() {
+        inputBoundary.execute(
+            new FlashcardInputData("refresh", "")
+        );
+    }
+
 }
