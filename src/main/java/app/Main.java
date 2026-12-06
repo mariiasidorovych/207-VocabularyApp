@@ -2,19 +2,29 @@ package app;
 
 import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
+import data_access.UserDataAccessObject;
 import entity.QuizResult;
+
+import interface_adaptor.flashcard.FlashcardController;
+import interface_adaptor.flashcard.FlashcardPresenter;
+import interface_adaptor.flashcard.FlashcardViewModel;
 import interface_adaptor.learning_analytics.AnalyticsController;
 import interface_adaptor.learning_analytics.AnalyticsPresenter;
 import interface_adaptor.learning_analytics.AnalyticsViewModel;
 import interface_adaptor.save_vocab.VocabController;
+import interface_adaptor.save_vocab.VocabPresenter;
+import interface_adaptor.save_vocab.VocabViewModel;
+
+import use_case.flashcard.FlashcardInputBoundary;
+import use_case.flashcard.FlashcardInteractor;
 import use_case.learning_analytics.AnalyticsDataAccessInterface;
 import use_case.learning_analytics.AnalyticsInteractor;
 import use_case.save_vocab.SavedVocabularyDataAccessInterface;
 import use_case.save_vocab.VocabInteractor;
+
 import view.AnalyticsView;
 import view.DiscoverView;
-import interface_adaptor.save_vocab.VocabPresenter;
-import interface_adaptor.save_vocab.VocabViewModel;
+import view.FlashcardView;
 
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
@@ -24,134 +34,158 @@ import java.util.List;
 
 public class Main {
 
-    public static void main(String[] args) {
-        applyGeorgiaFont();
-        SwingUtilities.invokeLater(Main::createWindow);
+  public static void main(String[] args) {
+    applyGeorgiaFont();
+    SwingUtilities.invokeLater(Main::createWindow);
+  }
+
+  private static void applyGeorgiaFont() {
+    for (Object key : UIManager.getDefaults().keySet()) {
+      Object value = UIManager.getDefaults().get(key);
+
+      if (value instanceof Font font) {
+        UIManager.put(
+            key,
+            new FontUIResource(
+                "Georgia",
+                font.getStyle(),
+                font.getSize()
+            )
+        );
+      }
     }
+  }
 
-    private static void applyGeorgiaFont() {
-        for (Object key : UIManager.getDefaults().keySet()) {
-            Object value = UIManager.getDefaults().get(key);
+  private static void createWindow() {
+    JFrame frame = new JFrame("VocabularyApp");
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setSize(1250, 790);
+    frame.setMinimumSize(new Dimension(980, 650));
+    frame.setLocationRelativeTo(null);
 
-            if (value instanceof Font font) {
-                UIManager.put(
-                        key,
-                        new FontUIResource(
-                                "Georgia",
-                                font.getStyle(),
-                                font.getSize()
-                        )
-                );
-            }
-        }
-    }
+    // UC1: Discover and Save Vocabulary
+    DictionaryApiDataAccessObject dictionary =
+        new DictionaryApiDataAccessObject();
 
-    private static void createWindow() {
-        JFrame frame = new JFrame("VocabularyApp");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1250, 790);
-        frame.setMinimumSize(new Dimension(980, 650));
-        frame.setLocationRelativeTo(null);
+    SavedVocabularyDataAccessInterface savedVocabulary =
+        new JsonSavedVocabularyDataAccessObject();
 
-        // UC1: Dictionary API and persistent saved vocabulary
-        DictionaryApiDataAccessObject dictionary =
-                new DictionaryApiDataAccessObject();
+    VocabViewModel vocabViewModel = new VocabViewModel();
 
-        SavedVocabularyDataAccessInterface savedVocabulary =
-                new JsonSavedVocabularyDataAccessObject();
+    VocabPresenter vocabPresenter =
+        new VocabPresenter(vocabViewModel);
 
-        VocabViewModel vocabViewModel = new VocabViewModel();
-
-        VocabPresenter vocabPresenter =
-            new VocabPresenter(vocabViewModel);
-
-        VocabInteractor vocabInteractor =
-            new VocabInteractor(
-                dictionary,
-                savedVocabulary,
-                vocabPresenter
-            );
-
-        VocabController vocabController =
-                new VocabController(vocabInteractor);
-
-        // Main application pages
-        JTabbedPane tabs = new JTabbedPane();
-
-        // UC1: Real Discover screen
-        tabs.addTab(
-            "Discover",
-            new DiscoverView(vocabController, vocabViewModel)
+    VocabInteractor vocabInteractor =
+        new VocabInteractor(
+            dictionary,
+            savedVocabulary,
+            vocabPresenter
         );
 
-        // Existing placeholders until these views are connected
-        tabs.addTab("Flashcards", createPanel("Flashcard Study"));
-        tabs.addTab("Quiz", createPanel("Vocabulary Quiz"));
+    VocabController vocabController =
+        new VocabController(vocabInteractor);
 
-        // UC4: Analytics data access
-        AnalyticsDataAccessInterface analyticsDataAccess =
-                new AnalyticsDataAccessInterface() {
+    JTabbedPane tabs = new JTabbedPane();
 
-                    @Override
-                    public List<QuizResult> getQuizResults() {
-                        return Collections.emptyList();
-                    }
+    tabs.addTab(
+        "Discover",
+        new DiscoverView(vocabController, vocabViewModel)
+    );
 
-                    @Override
-                    public int getSavedWordCount() {
-                        return savedVocabulary.getSavedWords().size();
-                    }
-                };
+    // UC2: Flashcard Study
+    FlashcardViewModel flashcardViewModel =
+        new FlashcardViewModel();
 
-        // UC4: Analytics Clean Architecture connections
-        AnalyticsViewModel analyticsViewModel =
-                new AnalyticsViewModel();
+    FlashcardView flashcardView =
+        new FlashcardView(flashcardViewModel);
 
-        AnalyticsPresenter analyticsPresenter =
-                new AnalyticsPresenter(analyticsViewModel);
+    FlashcardPresenter flashcardPresenter =
+        new FlashcardPresenter(flashcardViewModel);
 
-        AnalyticsInteractor analyticsInteractor =
-                new AnalyticsInteractor(
-                        analyticsDataAccess,
-                        analyticsPresenter
-                );
+    FlashcardInputBoundary flashcardInteractor =
+        new FlashcardInteractor(
+            new UserDataAccessObject(""),
+            flashcardPresenter
+        );
 
-        AnalyticsController analyticsController =
-                new AnalyticsController(analyticsInteractor);
+    FlashcardController flashcardController =
+        new FlashcardController(flashcardInteractor);
 
-        AnalyticsView analyticsView =
-                new AnalyticsView(
-                        analyticsController,
-                        analyticsViewModel
-                );
+    flashcardView.setFlashcardController(
+        flashcardController
+    );
 
-        tabs.addTab("Analytics", analyticsView);
+    tabs.addTab("Flashcards", flashcardView);
 
-        // Refresh Analytics when selected
-        tabs.addChangeListener(event -> {
-            if (tabs.getSelectedComponent() == analyticsView) {
-                analyticsController.execute();
-            }
-        });
+    // UC3: Quiz placeholder until connected
+    tabs.addTab(
+        "Quiz",
+        createPanel("Vocabulary Quiz")
+    );
 
-        // Keep the shared purple sidebar from main
-        frame.setContentPane(new SidebarShell(tabs));
+    // UC4: Learning Analytics
+    AnalyticsDataAccessInterface analyticsDataAccess =
+        new AnalyticsDataAccessInterface() {
 
-        // Start on Discover
-        tabs.setSelectedIndex(0);
+          @Override
+          public List<QuizResult> getQuizResults() {
+            return Collections.emptyList();
+          }
 
-        frame.setVisible(true);
-    }
+          @Override
+          public int getSavedWordCount() {
+            return savedVocabulary.getSavedWords().size();
+          }
+        };
 
-    private static JPanel createPanel(String heading) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(new Color(250, 247, 251));
+    AnalyticsViewModel analyticsViewModel =
+        new AnalyticsViewModel();
 
-        JLabel label = new JLabel(heading);
-        label.setFont(new Font("Georgia", Font.BOLD, 28));
-        label.setForeground(new Color(35, 27, 46));
+    AnalyticsPresenter analyticsPresenter =
+        new AnalyticsPresenter(analyticsViewModel);
 
-        panel.add(label);
-        return panel;
-    }
+    AnalyticsInteractor analyticsInteractor =
+        new AnalyticsInteractor(
+            analyticsDataAccess,
+            analyticsPresenter
+        );
+
+    AnalyticsController analyticsController =
+        new AnalyticsController(analyticsInteractor);
+
+    AnalyticsView analyticsView =
+        new AnalyticsView(
+            analyticsController,
+            analyticsViewModel
+        );
+
+    tabs.addTab("Analytics", analyticsView);
+
+    // Refresh Analytics when selected
+    tabs.addChangeListener(event -> {
+      if (tabs.getSelectedComponent() == analyticsView) {
+        analyticsController.execute();
+      }
+    });
+
+    // Shared purple sidebar
+    frame.setContentPane(new SidebarShell(tabs));
+
+    // Start on Discover
+    tabs.setSelectedIndex(0);
+
+    frame.setVisible(true);
+  }
+
+  private static JPanel createPanel(String heading) {
+    JPanel panel = new JPanel(new GridBagLayout());
+    panel.setBackground(new Color(250, 247, 251));
+
+    JLabel label = new JLabel(heading);
+    label.setFont(new Font("Georgia", Font.BOLD, 28));
+    label.setForeground(new Color(35, 27, 46));
+
+    panel.add(label);
+    return panel;
+  }
 }
