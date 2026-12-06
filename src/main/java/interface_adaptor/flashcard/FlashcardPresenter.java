@@ -12,7 +12,7 @@ public class FlashcardPresenter implements FlashcardOutputBoundary {
 
     public void changeCard(FlashcardOutputData outputData){
         FlashcardState currState = viewModel.getState();
-        currState.setDisplay(outputData.getDefinition());
+        currState.setDisplay("<html>" + outputData.getDefinition());
         this.viewModel.notifyStateChanged();
     }
 }
