@@ -33,6 +33,7 @@ public class FlashcardView extends JPanel implements ActionListener, FlashcardVi
 
     private final JButton flip;
     private final JButton next;
+
     private FlashcardController flashcardController = null;
 
     public FlashcardView(FlashcardViewModel flashcardViewModel) {
