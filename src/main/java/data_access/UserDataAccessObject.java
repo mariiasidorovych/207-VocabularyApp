@@ -2,10 +2,13 @@ package data_access;
 
 import entity.Deck;
 import entity.DeckFactory;
+import entity.Word;
 import use_case.flashcard.FlashcardUserDataAccessInterface;
 import use_case.vocab_quiz.QuizDataAccessInterface;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class UserDataAccessObject implements FlashcardUserDataAccessInterface, QuizDataAccessInterface {
@@ -22,6 +25,15 @@ public class UserDataAccessObject implements FlashcardUserDataAccessInterface, Q
         Deck deck = deckFactory.create(testWords);
         return deck;
         //TODO: implement this method
+    }
+
+    @Override
+    public List<Word> getSavedWords() {
+        List<Word> words = new ArrayList<>();
+        for (Map.Entry<String, String> entry : databaseSim().entrySet()) {
+            words.add(new Word(entry.getKey(), entry.getValue()));
+        }
+        return words;
     }
 
     public Map<String,String> databaseSim(){
