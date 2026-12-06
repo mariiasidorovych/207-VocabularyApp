@@ -10,7 +10,6 @@ import java.util.List;
 
 public class QuizView extends JPanel {
 
-    private static final int NUM_QUESTIONS = 5;
     private static final int NUM_OPTIONS = 4;
 
     private final QuizController controller;
@@ -22,7 +21,8 @@ public class QuizView extends JPanel {
     private final JButton[] optionButtons = new JButton[NUM_OPTIONS];
     private final JButton startButton = new JButton("Start Quiz");
     private final JButton nextButton = new JButton("Next Question");
-
+    private final JSpinner questionCountSpinner =
+            new JSpinner(new SpinnerNumberModel(5, 1, 50, 1));
     public QuizView(QuizController controller,
                     QuizViewModel viewModel) {
 
@@ -47,14 +47,20 @@ public class QuizView extends JPanel {
             optionsPanel.add(optionButtons[i]);
         }
 
-        startButton.addActionListener(event -> controller.start(NUM_QUESTIONS));
+        startButton.addActionListener(event ->
+                controller.start((Integer) questionCountSpinner.getValue())
+        );
         nextButton.addActionListener(event -> controller.next());
 
         JPanel bottomPanel = new JPanel(new GridLayout(4, 1, 10, 10));
         bottomPanel.add(feedbackLabel);
         bottomPanel.add(scoreLabel);
         bottomPanel.add(nextButton);
-        bottomPanel.add(startButton);
+        JPanel startPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        startPanel.add(new JLabel("Number of questions:"));
+        startPanel.add(questionCountSpinner);
+        startPanel.add(startButton);
+        bottomPanel.add(startPanel);
 
         add(headerPanel, BorderLayout.NORTH);
         add(optionsPanel, BorderLayout.CENTER);
@@ -101,6 +107,7 @@ public class QuizView extends JPanel {
         feedbackLabel.setText(state.getFeedback());
         scoreLabel.setText("");
         nextButton.setEnabled(state.isAnswered());
+        questionCountSpinner.setEnabled(false);
         startButton.setEnabled(false);
     }
 
@@ -113,5 +120,6 @@ public class QuizView extends JPanel {
         scoreLabel.setText("");
         nextButton.setEnabled(false);
         startButton.setEnabled(true);
+        questionCountSpinner.setEnabled(true);
     }
 }
