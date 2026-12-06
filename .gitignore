@@ -37,3 +37,9 @@ build/
 
 # macOS
 .DS_Store
+
+# Local saved vocabulary
+data/saved-vocabulary.json
+
+# Local vocabulary data
+data/saved-vocabulary.json

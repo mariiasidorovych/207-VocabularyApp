@@ -24,6 +24,11 @@ public class QuizInteractor implements QuizInputBoundary {
 
     @Override
     public void startQuiz(int numQuestions) {
+        if (numQuestions < 1) {
+            presenter.presentError("Choose at least 1 question.");
+            return;
+        }
+
         List<Word> words = dataAccess.getSavedWords();
         if (words.size() < 4) {
             presenter.presentError("Save at least 4 words before taking a quiz.");

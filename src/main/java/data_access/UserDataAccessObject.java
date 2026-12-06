@@ -19,17 +19,16 @@ public class UserDataAccessObject implements AnalyticsDataAccessInterface,
     private String databaseName;
     private final List<QuizResult> quizResults = new ArrayList<>();
 
-    public UserDataAccessObject(String databaseName){
+    public UserDataAccessObject(String databaseName) {
         this.databaseName = databaseName;
     }
 
     @Override
     public Deck retrieveSavedWords() {
-        Map<String,String> testWords = databaseSim();
+        Map<String, String> testWords = databaseSim();
         DeckFactory deckFactory = new DeckFactory();
         Deck deck = deckFactory.create(testWords);
         return deck;
-        //TODO: implement this method
     }
 
     @Override
