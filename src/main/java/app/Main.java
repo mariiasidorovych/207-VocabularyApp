@@ -93,6 +93,8 @@ public class Main {
     VocabController vocabController =
         new VocabController(vocabInteractor);
 
+    UserDataAccessObject userDataAccessObject = new UserDataAccessObject("");
+
     JTabbedPane tabs = new JTabbedPane();
 
     tabs.addTab(
@@ -110,7 +112,7 @@ public class Main {
         // UC3: Vocabulary Quiz
         QuizViewModel quizViewModel = new QuizViewModel();
         QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
-        QuizInputBoundary quizInteractor = new QuizInteractor(new UserDataAccessObject(""), // change to shared after its implemented
+        QuizInputBoundary quizInteractor = new QuizInteractor(userDataAccessObject, // change to shared after its implemented
                 quizPresenter);
         QuizController quizController = new QuizController(quizInteractor);
         QuizView quizView = new QuizView(quizController, quizViewModel);
@@ -141,7 +143,6 @@ public class Main {
     );
 
     // UC4: Learning Analytics
-      UserDataAccessObject userDataAccessObject = new UserDataAccessObject(""); // placeholder
     AnalyticsDataAccessInterface analyticsDataAccess =
         new AnalyticsDataAccessAdapter(userDataAccessObject, savedVocabulary);
 
