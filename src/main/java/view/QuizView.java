@@ -42,9 +42,10 @@ public class QuizView extends JPanel {
         JPanel optionsPanel = new JPanel(new GridLayout(NUM_OPTIONS, 1, 10, 10));
         for (int i = 0; i < NUM_OPTIONS; i++) {
             final int index = i;
-            optionButtons[i] = new JButton();
-            optionButtons[i].addActionListener(event -> controller.answer(index));
-            optionsPanel.add(optionButtons[i]);
+            optionButtons[i].addActionListener(event -> this.controller.answer(index));
+            startButton.addActionListener(event ->
+                    this.controller.start((Integer) questionCountSpinner.getValue()));
+            nextButton.addActionListener(event -> this.controller.next());
         }
 
         startButton.addActionListener(event ->
