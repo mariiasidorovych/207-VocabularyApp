@@ -10,7 +10,7 @@ public class FlashcardInteractorTest {
 
     @BeforeEach
     public void init(){
-        this.dataAccessInterface = new UserDataAccessObject("");
+        this.dataAccessInterface = new UserDataAccessObject();
     }
 
     @Test
