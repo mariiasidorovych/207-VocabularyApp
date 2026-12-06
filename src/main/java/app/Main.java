@@ -1,5 +1,6 @@
 package app;
 
+import data_access.AnalyticsDataAccessAdapter;
 import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
@@ -140,19 +141,9 @@ public class Main {
     );
 
     // UC4: Learning Analytics
+      UserDataAccessObject userDataAccessObject = new UserDataAccessObject(""); // placeholder
     AnalyticsDataAccessInterface analyticsDataAccess =
-        new AnalyticsDataAccessInterface() {
-
-          @Override
-          public List<QuizResult> getQuizResults() {
-            return Collections.emptyList();
-          }
-
-          @Override
-          public int getSavedWordCount() {
-            return savedVocabulary.getSavedWords().size();
-          }
-        };
+        new AnalyticsDataAccessAdapter(userDataAccessObject, savedVocabulary);
 
     AnalyticsViewModel analyticsViewModel =
         new AnalyticsViewModel();

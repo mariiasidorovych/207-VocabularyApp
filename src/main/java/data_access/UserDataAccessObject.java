@@ -5,7 +5,6 @@ import entity.DeckFactory;
 import entity.QuizResult;
 import entity.Word;
 import use_case.flashcard.FlashcardUserDataAccessInterface;
-import use_case.learning_analytics.AnalyticsDataAccessInterface;
 import use_case.vocab_quiz.QuizDataAccessInterface;
 
 import java.util.ArrayList;
@@ -13,14 +12,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class UserDataAccessObject implements AnalyticsDataAccessInterface,
-        FlashcardUserDataAccessInterface,
+public class UserDataAccessObject implements FlashcardUserDataAccessInterface,
         QuizDataAccessInterface {
-    private String databaseName;
     private final List<QuizResult> quizResults = new ArrayList<>();
 
     public UserDataAccessObject(String databaseName) {
-        this.databaseName = databaseName;
+        // unused
     }
 
     @Override
@@ -45,14 +42,8 @@ public class UserDataAccessObject implements AnalyticsDataAccessInterface,
         quizResults.add(result);
     }
 
-    @Override
     public List<QuizResult> getQuizResults() {
         return List.copyOf(quizResults);
-    }
-
-    @Override
-    public int getSavedWordCount() {
-        return databaseSim().size();
     }
 
     public Map<String,String> databaseSim(){
