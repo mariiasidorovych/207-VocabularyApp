@@ -2,7 +2,6 @@ package use_case.flashcard;
 
 import data_access.InMemorySavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
-import data_access.UserDataAccessObject;
 import entity.Word;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

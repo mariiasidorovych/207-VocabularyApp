@@ -5,7 +5,7 @@ import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
 import data_access.SavedVocabularyQuizAdapter;
-import data_access.UserDataAccessObject;
+import data_access.JsonQuizResultDataAccessObject;
 
 import interface_adaptor.flashcard.FlashcardController;
 import interface_adaptor.flashcard.FlashcardPresenter;
@@ -34,16 +34,12 @@ import view.LandingView;
 import view.QuizView;
 
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.plaf.FontUIResource;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagLayout;
 
 public class Main {
 
@@ -98,7 +94,7 @@ public class Main {
     VocabController vocabController =
         new VocabController(vocabInteractor);
 
-    UserDataAccessObject userDataAccessObject = new UserDataAccessObject();
+    JsonQuizResultDataAccessObject quizResults = new JsonQuizResultDataAccessObject();
 
     JTabbedPane tabs = new JTabbedPane();
 
@@ -114,39 +110,40 @@ public class Main {
     FlashcardView flashcardView =
         new FlashcardView(flashcardViewModel);
 
-        // UC3: Vocabulary Quiz
-        QuizViewModel quizViewModel = new QuizViewModel();
-        QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
-        QuizInputBoundary quizInteractor =
-            new QuizInteractor(
-                    new SavedVocabularyQuizAdapter(savedVocabulary, userDataAccessObject),
-                    quizPresenter
-            );
-        QuizController quizController = new QuizController(quizInteractor);
-        QuizView quizView = new QuizView(quizController, quizViewModel);
 
-        tabs.addTab("Quiz", quizView);
     FlashcardPresenter flashcardPresenter =
-        new FlashcardPresenter(flashcardViewModel);
+            new FlashcardPresenter(flashcardViewModel);
 
     FlashcardInputBoundary flashcardInteractor =
-        new FlashcardInteractor(
-            new SavedVocabularyFlashcardAdapter(savedVocabulary),
-            flashcardPresenter
-        );
+            new FlashcardInteractor(
+                    new SavedVocabularyFlashcardAdapter(savedVocabulary),
+                    flashcardPresenter
+            );
 
     FlashcardController flashcardController =
-        new FlashcardController(flashcardInteractor);
+            new FlashcardController(flashcardInteractor);
 
     flashcardView.setFlashcardController(
-        flashcardController
+            flashcardController
     );
 
     tabs.addTab("Flashcards", flashcardView);
 
+    // UC3: Vocabulary Quiz
+    QuizViewModel quizViewModel = new QuizViewModel();
+    QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
+    QuizInputBoundary quizInteractor = new QuizInteractor(
+            new SavedVocabularyQuizAdapter(savedVocabulary, quizResults),
+            quizPresenter
+    );
+    QuizController quizController = new QuizController(quizInteractor);
+    QuizView quizView = new QuizView(quizController, quizViewModel);
+
+    tabs.addTab("Quiz", quizView);
+
     // UC4: Learning Analytics
     AnalyticsDataAccessInterface analyticsDataAccess =
-        new AnalyticsDataAccessAdapter(userDataAccessObject, savedVocabulary);
+        new AnalyticsDataAccessAdapter(quizResults, savedVocabulary);
 
     AnalyticsViewModel analyticsViewModel =
         new AnalyticsViewModel();
@@ -197,21 +194,9 @@ public class Main {
     // Shared purple sidebar
     frame.setContentPane(new SidebarShell(tabs));
 
-    // Start on Discover
+    // Start on Home
     tabs.setSelectedIndex(0);
 
     frame.setVisible(true);
-  }
-
-  private static JPanel createPanel(String heading) {
-    JPanel panel = new JPanel(new GridBagLayout());
-    panel.setBackground(new Color(250, 247, 251));
-
-    JLabel label = new JLabel(heading);
-    label.setFont(new Font("Georgia", Font.BOLD, 28));
-    label.setForeground(new Color(35, 27, 46));
-
-    panel.add(label);
-    return panel;
   }
 }
