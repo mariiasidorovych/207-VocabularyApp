@@ -1,0 +1,153 @@
+
+@startuml
+title Vocabulary Quiz - Simplified Clean Architecture UML
+
+left to right direction
+
+' =============================
+' GENERAL STYLING
+' =============================
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam classFontSize 17
+skinparam classFontStyle bold
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #344054
+skinparam classFontColor #202838
+
+skinparam packageFontSize 18
+skinparam packageFontStyle bold
+skinparam packageFontColor #202838
+skinparam packageBorderColor #536477
+
+skinparam ArrowColor #344054
+skinparam ArrowThickness 1.5
+
+skinparam nodesep 55
+skinparam ranksep 70
+
+hide members
+hide circle
+
+' =============================
+' VIEW - BLUE
+' =============================
+
+package "VIEW LAYER" #DCEBFA {
+
+    class QuizView
+
+}
+
+' =============================
+' INTERFACE ADAPTERS - GREEN
+' =============================
+
+package "INTERFACE ADAPTERS" #D9F4E4 {
+
+    class QuizController
+
+    class QuizPresenter
+
+    class QuizViewModel
+
+    class QuizState
+
+}
+
+' =============================
+' USE CASE - CORAL
+' =============================
+
+package "USE CASE LAYER" #FFE0DF {
+
+    interface QuizInputBoundary
+
+    class QuizInteractor
+
+    interface QuizOutputBoundary
+
+    interface QuizDataAccessInterface
+
+}
+
+' =============================
+' DATA ACCESS - PEACH
+' =============================
+
+package "DATA ACCESS LAYER" #FFE7CD {
+
+    class UserDataAccessObject
+
+}
+
+' =============================
+' REQUEST SIDE
+' =============================
+
+QuizView --> QuizController
+
+QuizController --> QuizInputBoundary
+
+QuizInteractor ..|> QuizInputBoundary
+
+' =============================
+' RESPONSE SIDE
+' =============================
+
+QuizInteractor --> QuizOutputBoundary
+
+QuizPresenter ..|> QuizOutputBoundary
+
+QuizPresenter --> QuizViewModel
+
+QuizViewModel --> QuizState
+
+QuizView --> QuizViewModel
+
+' =============================
+' DATA ACCESS
+' =============================
+
+QuizInteractor --> QuizDataAccessInterface
+
+UserDataAccessObject ..|> QuizDataAccessInterface
+
+' =============================
+' ENTITY LAYER - YELLOW
+' =============================
+
+package "ENTITY LAYER" #FFF3BE {
+
+    class QuizQuestion
+    class QuizResult
+
+}
+
+' =============================
+' ENTITY RELATIONSHIPS
+' =============================
+
+QuizInteractor --> "0..*" QuizQuestion : holds
+QuizInteractor ..> QuizResult : creates
+UserDataAccessObject --> "0..*" QuizResult : stores
+
+' =============================
+' LAYOUT GUIDANCE
+' =============================
+
+QuizController -[hidden]-> QuizPresenter
+QuizPresenter -[hidden]-> QuizViewModel
+
+QuizInputBoundary -[hidden]-> QuizOutputBoundary
+QuizOutputBoundary -[hidden]-> QuizDataAccessInterface
+
+
+@enduml

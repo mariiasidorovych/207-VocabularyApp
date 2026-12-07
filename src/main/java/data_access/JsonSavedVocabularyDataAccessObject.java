@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class JsonSavedVocabularyDataAccessObject
-        implements SavedVocabularyDataAccessInterface {
+    implements SavedVocabularyDataAccessInterface {
 
     private final InMemorySavedVocabularyDataAccessObject storage =
             new InMemorySavedVocabularyDataAccessObject();

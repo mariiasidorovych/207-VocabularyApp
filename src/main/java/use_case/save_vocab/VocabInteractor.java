@@ -1,9 +1,9 @@
 package use_case.save_vocab;
 
-import entity.Word;
 import entity.DefinitionGroup;
-import java.util.ArrayList;
+import entity.Word;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 

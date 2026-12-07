@@ -1,0 +1,28 @@
+@startuml
+title Data Persistence - JSON Storage
+
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #344054
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+
+rectangle "User saves a word" as Save #DCEBFA
+
+rectangle "JsonSavedVocabularyDataAccessObject\nsaveWord() + writeWords()" as Write #D9F4E4
+
+database "data/saved-vocabulary.json" as File #FFE7CD
+
+rectangle "Application starts\nDAO calls loadWords()" as Load #FFF3BE
+
+rectangle "Saved vocabulary restored" as Restore #DCEBFA
+
+Save --> Write
+Write --> File : Serialize with Gson,\nthen write to file
+File --> Load : Read JSON
+Load --> Restore
+
+@enduml
