@@ -41,5 +41,5 @@ build/
 # Local saved vocabulary
 data/saved-vocabulary.json
 
-# Local vocabulary data
-data/saved-vocabulary.json
+# Local saved quiz results
+data/quiz-results.json
