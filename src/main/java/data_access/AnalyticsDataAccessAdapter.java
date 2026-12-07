@@ -8,18 +8,18 @@ import java.util.List;
 
 public class AnalyticsDataAccessAdapter implements AnalyticsDataAccessInterface {
 
-    private final JsonQuizDataAccessObject jsonQuizDataAccessObject;
+    private final JsonQuizResultDataAccessObject jsonQuizResultDataAccessObject;
     private final SavedVocabularyDataAccessInterface savedVocabulary;
 
-    public AnalyticsDataAccessAdapter(JsonQuizDataAccessObject jsonQuizDataAccessObject,
+    public AnalyticsDataAccessAdapter(JsonQuizResultDataAccessObject jsonQuizResultDataAccessObject,
                                       SavedVocabularyDataAccessInterface savedVocabulary) {
-        this.jsonQuizDataAccessObject = jsonQuizDataAccessObject;
+        this.jsonQuizResultDataAccessObject = jsonQuizResultDataAccessObject;
         this.savedVocabulary = savedVocabulary;
     }
 
     @Override
     public List<QuizResult> getQuizResults() {
-        return jsonQuizDataAccessObject.getQuizResults();
+        return jsonQuizResultDataAccessObject.getQuizResults();
     }
 
     @Override

@@ -3,9 +3,6 @@ package data_access;
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
 import entity.QuizResult;
-import entity.Word;
-import use_case.save_vocab.SavedVocabularyDataAccessInterface;
-import use_case.vocab_quiz.QuizDataAccessInterface;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -14,12 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
-public class JsonQuizDataAccessObject {
+public class JsonQuizResultDataAccessObject {
 
-    private final InMemoryQuizDataAccessObject storage;
+    private final InMemoryQuizDataAccessObject storage =
+            new InMemoryQuizDataAccessObject();
     private final Path filePath;
     private final Gson gson = new GsonBuilder()
             .setPrettyPrinting()
@@ -31,13 +28,11 @@ public class JsonQuizDataAccessObject {
                             LocalDateTime.parse(json.getAsString()))
             .create();
 
-    public JsonQuizDataAccessObject(SavedVocabularyDataAccessInterface savedVocabulary) {
-        this(savedVocabulary, Path.of("data", "quiz-results.json"));
+    public JsonQuizResultDataAccessObject() {
+        this(Path.of("data", "quiz-results.json"));
     }
 
-    public JsonQuizDataAccessObject(SavedVocabularyDataAccessInterface savedVocabulary,
-                                    Path filePath) {
-        this.storage = new InMemoryQuizDataAccessObject(savedVocabulary);
+    public JsonQuizResultDataAccessObject(Path filePath) {
         this.filePath = filePath;
         loadResults();
     }

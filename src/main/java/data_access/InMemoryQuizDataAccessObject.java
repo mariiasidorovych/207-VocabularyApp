@@ -8,21 +8,10 @@ import use_case.vocab_quiz.QuizDataAccessInterface;
 import java.util.ArrayList;
 import java.util.List;
 
-public class InMemoryQuizDataAccessObject implements QuizDataAccessInterface {
+public class InMemoryQuizDataAccessObject {
 
-    private final SavedVocabularyDataAccessInterface savedVocabulary;
     private final List<QuizResult> quizResults = new ArrayList<>();
 
-    public InMemoryQuizDataAccessObject(SavedVocabularyDataAccessInterface savedVocabulary) {
-        this.savedVocabulary = savedVocabulary;
-    }
-
-    @Override
-    public List<Word> getSavedWords() {
-        return savedVocabulary.getSavedWords();
-    }
-
-    @Override
     public void saveQuizResult(QuizResult result) {
         quizResults.add(result);
     }

@@ -5,7 +5,7 @@ import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
 import data_access.SavedVocabularyQuizAdapter;
-import data_access.JsonQuizDataAccessObject;
+import data_access.JsonQuizResultDataAccessObject;
 
 import interface_adaptor.flashcard.FlashcardController;
 import interface_adaptor.flashcard.FlashcardPresenter;
@@ -34,16 +34,12 @@ import view.LandingView;
 import view.QuizView;
 
 import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.plaf.FontUIResource;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagLayout;
 
 public class Main {
 
@@ -98,7 +94,7 @@ public class Main {
     VocabController vocabController =
         new VocabController(vocabInteractor);
 
-    JsonQuizDataAccessObject quizDataAccess = new JsonQuizDataAccessObject(savedVocabulary);
+    JsonQuizResultDataAccessObject quizResults = new JsonQuizResultDataAccessObject();
 
     JTabbedPane tabs = new JTabbedPane();
 
@@ -136,7 +132,10 @@ public class Main {
     // UC3: Vocabulary Quiz
     QuizViewModel quizViewModel = new QuizViewModel();
     QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
-    QuizInputBoundary quizInteractor = new QuizInteractor(quizDataAccess, quizPresenter);
+    QuizInputBoundary quizInteractor = new QuizInteractor(
+            new SavedVocabularyQuizAdapter(savedVocabulary, quizResults),
+            quizPresenter
+    );
     QuizController quizController = new QuizController(quizInteractor);
     QuizView quizView = new QuizView(quizController, quizViewModel);
 
@@ -144,7 +143,7 @@ public class Main {
 
     // UC4: Learning Analytics
     AnalyticsDataAccessInterface analyticsDataAccess =
-        new AnalyticsDataAccessAdapter(quizDataAccess, savedVocabulary);
+        new AnalyticsDataAccessAdapter(quizResults, savedVocabulary);
 
     AnalyticsViewModel analyticsViewModel =
         new AnalyticsViewModel();
