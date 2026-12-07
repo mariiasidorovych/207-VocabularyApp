@@ -2,7 +2,6 @@ package interface_adaptor.flashcard;
 
 import use_case.flashcard.FlashcardInputBoundary;
 import use_case.flashcard.FlashcardInputData;
-import use_case.flashcard.FlashcardOutputBoundary;
 
 public class FlashcardController {
 

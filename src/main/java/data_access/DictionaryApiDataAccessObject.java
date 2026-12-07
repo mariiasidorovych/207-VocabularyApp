@@ -4,8 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import entity.Word;
 import entity.DefinitionGroup;
+import entity.Word;
 import use_case.save_vocab.DictionaryLookupDataAccessInterface;
 
 import java.io.IOException;

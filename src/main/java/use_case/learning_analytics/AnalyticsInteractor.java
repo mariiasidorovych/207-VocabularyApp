@@ -1,9 +1,10 @@
 package use_case.learning_analytics;
 
 import entity.QuizResult;
-import java.util.List;
+
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 public class AnalyticsInteractor implements AnalyticsInputBoundary {
 

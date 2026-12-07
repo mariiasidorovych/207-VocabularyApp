@@ -4,8 +4,17 @@ import interface_adaptor.vocab_quiz.QuizController;
 import interface_adaptor.vocab_quiz.QuizState;
 import interface_adaptor.vocab_quiz.QuizViewModel;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.util.List;
 
 public class QuizView extends JPanel {

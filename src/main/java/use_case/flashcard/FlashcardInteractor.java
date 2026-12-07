@@ -3,9 +3,9 @@ package use_case.flashcard;
 import entity.Deck;
 import entity.DefinitionGroup;
 import entity.Word;
-import java.util.Collections;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class FlashcardInteractor implements FlashcardInputBoundary {
