@@ -164,8 +164,20 @@ The app stores data in local JSON files in the `data/` folder:
 
 ---
 ## Design Diagrams
+
+To keep the diagrams clear and readable, we have focused on the
+Vocabulary Quiz (UC3) use case rather than illustrating the entire
+application. This example demonstrates how we apply Clean Architecture
+principles throughout our project, including the relationships between
+components and the flow of control.
+
 ### UML Class Diagram
+<img width="2948" height="986" alt="image" src="https://github.com/user-attachments/assets/bb5cb54c-5d72-472c-82cb-d51330330f01" />
+
+---
+
 ### Sequence Diagrams
+<img width="2812" height="1375" alt="image" src="https://github.com/user-attachments/assets/5ecec523-81c9-4eeb-97e2-dda0b5d85b70" />
 
 ---
 ## How to Run
@@ -209,5 +221,3 @@ close the app and delete them.
 2. Practise them in **Flashcards**.
 3. Take a **Quiz** (it needs at least 4 saved words).
 4. Check your progress in **Analytics**.
-
-## Notes
