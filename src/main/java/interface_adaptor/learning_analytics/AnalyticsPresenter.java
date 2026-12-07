@@ -1,9 +1,9 @@
 package interface_adaptor.learning_analytics;
 
-import java.util.Locale;
-
 import use_case.learning_analytics.AnalyticsOutputBoundary;
 import use_case.learning_analytics.AnalyticsOutputData;
+
+import java.util.Locale;
 
 public class AnalyticsPresenter implements AnalyticsOutputBoundary {
 

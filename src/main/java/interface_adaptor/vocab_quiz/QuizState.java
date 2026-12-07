@@ -48,7 +48,6 @@ public class QuizState {
     public void setError(String error) {
         this.error = error;
     }
-
     public int getCurrentQuestion() {
         return currentQuestion;
     }
@@ -64,5 +63,4 @@ public class QuizState {
     public void setTotalQuestions(int totalQuestions) {
         this.totalQuestions = totalQuestions;
     }
-
 }

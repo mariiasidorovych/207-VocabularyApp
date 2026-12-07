@@ -1,8 +1,9 @@
 package interface_adaptor.learning_analytics;
 
+import use_case.learning_analytics.AnalyticsProgressPoint;
+
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
-import use_case.learning_analytics.AnalyticsProgressPoint;
 import java.util.List;
 
 public class AnalyticsViewModel {
