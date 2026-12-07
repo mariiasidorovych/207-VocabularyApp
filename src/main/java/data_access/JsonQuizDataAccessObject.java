@@ -5,10 +5,10 @@ import entity.QuizResult;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserDataAccessObject {
+public class JsonQuizDataAccessObject {
     private final List<QuizResult> quizResults = new ArrayList<>();
 
-    public UserDataAccessObject() {
+    public JsonQuizDataAccessObject() {
     }
 
     public void saveQuizResult(QuizResult result) {

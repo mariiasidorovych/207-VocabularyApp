@@ -10,11 +10,11 @@ import java.util.List;
 public class SavedVocabularyQuizAdapter implements QuizDataAccessInterface {
 
     private final SavedVocabularyDataAccessInterface savedVocabulary;
-    private final UserDataAccessObject resultStore;
+    private final JsonQuizDataAccessObject resultStore;
 
     public SavedVocabularyQuizAdapter(
             SavedVocabularyDataAccessInterface savedVocabulary,
-            UserDataAccessObject resultStore) {
+            JsonQuizDataAccessObject resultStore) {
         this.savedVocabulary = savedVocabulary;
         this.resultStore = resultStore;
     }

@@ -5,7 +5,7 @@ import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
 import data_access.SavedVocabularyQuizAdapter;
-import data_access.UserDataAccessObject;
+import data_access.JsonQuizDataAccessObject;
 
 import interface_adaptor.flashcard.FlashcardController;
 import interface_adaptor.flashcard.FlashcardPresenter;
@@ -98,7 +98,7 @@ public class Main {
     VocabController vocabController =
         new VocabController(vocabInteractor);
 
-    UserDataAccessObject userDataAccessObject = new UserDataAccessObject();
+    JsonQuizDataAccessObject jsonQuizDataAccessObject = new JsonQuizDataAccessObject();
 
     JTabbedPane tabs = new JTabbedPane();
 
@@ -119,7 +119,7 @@ public class Main {
         QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
         QuizInputBoundary quizInteractor =
             new QuizInteractor(
-                    new SavedVocabularyQuizAdapter(savedVocabulary, userDataAccessObject),
+                    new SavedVocabularyQuizAdapter(savedVocabulary, jsonQuizDataAccessObject),
                     quizPresenter
             );
         QuizController quizController = new QuizController(quizInteractor);
@@ -146,7 +146,7 @@ public class Main {
 
     // UC4: Learning Analytics
     AnalyticsDataAccessInterface analyticsDataAccess =
-        new AnalyticsDataAccessAdapter(userDataAccessObject, savedVocabulary);
+        new AnalyticsDataAccessAdapter(jsonQuizDataAccessObject, savedVocabulary);
 
     AnalyticsViewModel analyticsViewModel =
         new AnalyticsViewModel();
