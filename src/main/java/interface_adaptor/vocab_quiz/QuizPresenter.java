@@ -13,6 +13,12 @@ public class QuizPresenter implements QuizOutputBoundary {
     @Override
     public void presentQuestion(QuizOutputData data) {
         QuizState state = viewModel.getState();
+        int questionNumber = state.isFinished()
+            ? 1
+            : state.getCurrentQuestion() + 1;
+
+        state.setCurrentQuestion(questionNumber);
+        state.setTotalQuestions(data.getTotalQuestions());
         state.setQuestion(data.getQuestion());
         state.setOptions(data.getOptions());
         state.setFeedback("");

@@ -11,6 +11,8 @@ public class QuizState {
     private boolean finished = false;
     private String scoreText = "";
     private String error = "";
+    private int currentQuestion = 0;
+    private int totalQuestions = 0;
 
     public String getQuestion() { return question; }
     public void setQuestion(String question) {
@@ -45,5 +47,20 @@ public class QuizState {
     public String getError() { return error; }
     public void setError(String error) {
         this.error = error;
+    }
+    public int getCurrentQuestion() {
+        return currentQuestion;
+    }
+
+    public void setCurrentQuestion(int currentQuestion) {
+        this.currentQuestion = currentQuestion;
+    }
+
+    public int getTotalQuestions() {
+        return totalQuestions;
+    }
+
+    public void setTotalQuestions(int totalQuestions) {
+        this.totalQuestions = totalQuestions;
     }
 }

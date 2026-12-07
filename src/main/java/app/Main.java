@@ -137,12 +137,6 @@ public class Main {
 
     tabs.addTab("Flashcards", flashcardView);
 
-    // UC3: Quiz placeholder until connected
-    tabs.addTab(
-        "Quiz",
-        createPanel("Vocabulary Quiz")
-    );
-
     // UC4: Learning Analytics
       UserDataAccessObject userDataAccessObject = new UserDataAccessObject(""); // placeholder
     AnalyticsDataAccessInterface analyticsDataAccess =
