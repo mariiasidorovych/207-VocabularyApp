@@ -98,7 +98,7 @@ public class Main {
     VocabController vocabController =
         new VocabController(vocabInteractor);
 
-    JsonQuizDataAccessObject jsonQuizDataAccessObject = new JsonQuizDataAccessObject();
+    JsonQuizDataAccessObject quizDataAccess = new JsonQuizDataAccessObject(savedVocabulary);
 
     JTabbedPane tabs = new JTabbedPane();
 
@@ -114,39 +114,37 @@ public class Main {
     FlashcardView flashcardView =
         new FlashcardView(flashcardViewModel);
 
-        // UC3: Vocabulary Quiz
-        QuizViewModel quizViewModel = new QuizViewModel();
-        QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
-        QuizInputBoundary quizInteractor =
-            new QuizInteractor(
-                    new SavedVocabularyQuizAdapter(savedVocabulary, jsonQuizDataAccessObject),
-                    quizPresenter
-            );
-        QuizController quizController = new QuizController(quizInteractor);
-        QuizView quizView = new QuizView(quizController, quizViewModel);
 
-        tabs.addTab("Quiz", quizView);
     FlashcardPresenter flashcardPresenter =
-        new FlashcardPresenter(flashcardViewModel);
+            new FlashcardPresenter(flashcardViewModel);
 
     FlashcardInputBoundary flashcardInteractor =
-        new FlashcardInteractor(
-            new SavedVocabularyFlashcardAdapter(savedVocabulary),
-            flashcardPresenter
-        );
+            new FlashcardInteractor(
+                    new SavedVocabularyFlashcardAdapter(savedVocabulary),
+                    flashcardPresenter
+            );
 
     FlashcardController flashcardController =
-        new FlashcardController(flashcardInteractor);
+            new FlashcardController(flashcardInteractor);
 
     flashcardView.setFlashcardController(
-        flashcardController
+            flashcardController
     );
 
     tabs.addTab("Flashcards", flashcardView);
 
+    // UC3: Vocabulary Quiz
+    QuizViewModel quizViewModel = new QuizViewModel();
+    QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
+    QuizInputBoundary quizInteractor = new QuizInteractor(quizDataAccess, quizPresenter);
+    QuizController quizController = new QuizController(quizInteractor);
+    QuizView quizView = new QuizView(quizController, quizViewModel);
+
+    tabs.addTab("Quiz", quizView);
+
     // UC4: Learning Analytics
     AnalyticsDataAccessInterface analyticsDataAccess =
-        new AnalyticsDataAccessAdapter(jsonQuizDataAccessObject, savedVocabulary);
+        new AnalyticsDataAccessAdapter(quizDataAccess, savedVocabulary);
 
     AnalyticsViewModel analyticsViewModel =
         new AnalyticsViewModel();
@@ -197,21 +195,9 @@ public class Main {
     // Shared purple sidebar
     frame.setContentPane(new SidebarShell(tabs));
 
-    // Start on Discover
+    // Start on Home
     tabs.setSelectedIndex(0);
 
     frame.setVisible(true);
-  }
-
-  private static JPanel createPanel(String heading) {
-    JPanel panel = new JPanel(new GridBagLayout());
-    panel.setBackground(new Color(250, 247, 251));
-
-    JLabel label = new JLabel(heading);
-    label.setFont(new Font("Georgia", Font.BOLD, 28));
-    label.setForeground(new Color(35, 27, 46));
-
-    panel.add(label);
-    return panel;
   }
 }
