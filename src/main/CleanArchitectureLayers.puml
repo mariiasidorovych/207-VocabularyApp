@@ -1,0 +1,30 @@
+@startuml
+title VocabularyApp - Clean Architecture Layers
+
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 18
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam rectangleBorderColor #344054
+skinparam nodesep 25
+skinparam ranksep 35
+
+rectangle "<b>VIEW LAYER</b>\n\nDiscoverView | FlashcardView | QuizView\nAnalyticsView | LandingView" as View #DCEBFA
+
+rectangle "<b>INTERFACE ADAPTERS LAYER</b>\n\nVocabController | VocabPresenter | VocabViewModel\nFlashcardController | FlashcardPresenter | FlashcardViewModel\nQuizController | QuizPresenter | QuizViewModel\nAnalyticsController | AnalyticsPresenter | AnalyticsViewModel" as Adapters #D9F4E4
+
+rectangle "<b>USE CASE LAYER</b>\n\nVocabInteractor | FlashcardInteractor | QuizInteractor | AnalyticsInteractor\nInput Boundaries | Output Boundaries | Data Access Interfaces" as UseCase #FFE0DF
+
+rectangle "<b>ENTITY LAYER</b>\n\nWord | Deck | QuizQuestion | QuizResult" as Entity #FFF3BE
+
+rectangle "<b>DATA ACCESS LAYER</b>\n\nDictionaryApiDataAccessObject | JsonSavedVocabularyDataAccessObject\nInMemorySavedVocabularyDataAccessObject | UserDataAccessObject\nSavedVocabularyQuizAdapter | SavedVocabularyFlashcardAdapter | AnalyticsDataAccessAdapter" as DataAccess #FFE7CD
+
+View -[hidden]down-> Adapters
+Adapters -[hidden]down-> UseCase
+UseCase -[hidden]down-> Entity
+Entity -[hidden]down-> DataAccess
+
+@enduml

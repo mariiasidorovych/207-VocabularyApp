@@ -1,0 +1,50 @@
+@startuml
+title Flow of Control - Vocabulary Quiz (UC3)
+
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam ArrowColor #344054
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam nodesep 25
+skinparam ranksep 40
+
+<style>
+rectangle {
+    MinimumWidth 440
+    MaximumWidth 500
+    Padding 14
+    HorizontalAlignment center
+    LineColor #344054
+    RoundCorner 12
+}
+</style>
+
+rectangle "1. QuizView\nUser clicks Start Quiz" as View #DCEBFA
+
+rectangle "2. QuizController\nCalls startQuiz()" as Controller #D9F4E4
+
+rectangle "3. QuizInteractor\nRequests saved vocabulary" as Interactor1 #FFE0DF
+
+rectangle "4. QuizDataAccessInterface\nAdapter retrieves saved words" as DataAccess #FFE7CD
+
+rectangle "5. QuizInteractor\nBuilds QuizQuestion entities" as Interactor2 #FFE0DF
+
+rectangle "6. QuizPresenter\nPrepares question for display" as Presenter #D9F4E4
+
+rectangle "7. QuizViewModel\nStores updated UI state" as ViewModel #D9F4E4
+
+rectangle "8. QuizView\nDisplays multiple-choice question" as Result #DCEBFA
+
+View -down-> Controller
+Controller -down-> Interactor1
+Interactor1 -down-> DataAccess : getSavedWords()
+DataAccess -down-> Interactor2 : List<Word>
+Interactor2 -down-> Presenter : presentQuestion()
+Presenter -down-> ViewModel : updates state
+ViewModel -down-> Result : View reads state
+
+@enduml

@@ -1,0 +1,52 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor white
+skinparam classBackgroundColor #FDFDFD
+skinparam classBorderColor #4F5D75
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam classFontSize 16
+skinparam classAttributeFontSize 14
+skinparam classFontStyle bold
+skinparam ArrowColor #4F5D75
+
+title Vocabulary Quiz - Adapter Pattern UML
+
+class QuizInteractor {
+  -dataAccess : QuizDataAccessInterface
+  +startQuiz(numQuestions : int) : void
+  +submitAnswer(input : QuizInputData) : void
+  +nextQuestion() : void
+}
+
+interface QuizDataAccessInterface {
+  +getSavedWords() : List<Word>
+  +saveQuizResult(result : QuizResult) : void
+}
+
+class SavedVocabularyQuizAdapter {
+  -savedVocabulary : SavedVocabularyDataAccessInterface
+  -userDataAccessObject : UserDataAccessObject
+  +getSavedWords() : List<Word>
+  +saveQuizResult(result : QuizResult) : void
+}
+
+interface SavedVocabularyDataAccessInterface {
+  +getSavedWords() : List<Word>
+}
+
+class UserDataAccessObject {
+  +saveQuizResult(result : QuizResult) : void
+}
+
+class Word
+class QuizResult
+
+QuizInteractor --> QuizDataAccessInterface : depends on
+SavedVocabularyQuizAdapter ..|> QuizDataAccessInterface
+SavedVocabularyQuizAdapter --> SavedVocabularyDataAccessInterface : adapts
+SavedVocabularyQuizAdapter --> UserDataAccessObject : delegates to
+
+QuizDataAccessInterface --> Word
+QuizDataAccessInterface --> QuizResult
+@enduml
