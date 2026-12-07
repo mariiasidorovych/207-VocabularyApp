@@ -120,8 +120,48 @@ The application is planned to use local JSON files to save and retrieve:
 ## Design Diagrams
 ### UML Class Diagram
 ### Sequence Diagrams
+
 ---
 ## How to Run
-[Instructions for running the program.]
----
+
+### Requirements
+- **Java 17 or newer** (JDK). Check with `java -version`.
+- **An internet connection** for the Discover screen, which looks up words in the
+  [Free Dictionary API](https://dictionaryapi.dev/).
+
+You don't need to install Gradle. The project includes the Gradle wrapper (`gradlew`).
+
+### From the terminal
+From the project folder:
+
+**macOS / Linux**
+    ./gradlew run
+
+**Windows**
+    gradlew.bat run
+
+### From IntelliJ IDEA
+1. Open the project folder in IntelliJ and wait for Gradle to finish importing.
+2. Open `src/main/java/app/Main.java`.
+3. Click the green ▶ next to `public static void main` and choose **Run 'Main.main()'**.
+
+### Running the tests
+    ./gradlew test
+
+(`gradlew.bat test` on Windows.)
+
+### Saved data
+The app stores your data in the `data/` folder in the project:
+- `data/saved-vocabulary.json`: words saved in Discover
+- `data/quiz-results.json`: completed quiz results, used by Learning Analytics
+
+These files are created automatically and are not committed to Git. To start fresh,
+close the app and delete them.
+
+### Getting started
+1. Open **Discover**, search for words, and save at least 4 of them.
+2. Practise them in **Flashcards**.
+3. Take a **Quiz** (it needs at least 4 saved words).
+4. Check your progress in **Analytics**.
+
 ## Notes
