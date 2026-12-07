@@ -17,8 +17,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class JsonQuizDataAccessObject implements QuizDataAccessInterface {
-    private final List<QuizResult> quizResults = new ArrayList<>();
+public class JsonQuizDataAccessObject {
+
     private final InMemoryQuizDataAccessObject storage;
     private final Path filePath;
     private final Gson gson = new GsonBuilder()
@@ -42,12 +42,6 @@ public class JsonQuizDataAccessObject implements QuizDataAccessInterface {
         loadResults();
     }
 
-    @Override
-    public List<Word> getSavedWords() {
-        return storage.getSavedWords();
-    }
-
-    @Override
     public void saveQuizResult(QuizResult result) {
         storage.saveQuizResult(result);
         writeResults();
