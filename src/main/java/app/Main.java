@@ -33,6 +33,7 @@ import view.AnalyticsView;
 import view.DiscoverView;
 import view.FlashcardView;
 import view.QuizView;
+import view.LandingView;
 
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
@@ -166,6 +167,7 @@ public class Main {
             analyticsViewModel
         );
 
+
     tabs.addTab("Analytics", analyticsView);
 
     // Refresh Analytics when selected
@@ -176,6 +178,19 @@ public class Main {
         flashcardController.executeRefresh();
       }
     });
+
+    tabs.insertTab(
+        "Home",
+        null,
+        new LandingView(
+            () -> tabs.setSelectedIndex(tabs.indexOfTab("Discover")),
+            () -> tabs.setSelectedIndex(tabs.indexOfTab("Flashcards")),
+            () -> tabs.setSelectedIndex(tabs.indexOfTab("Quiz")),
+            () -> tabs.setSelectedIndex(tabs.indexOfTab("Analytics"))
+        ),
+        null,
+        0
+    );
 
     // Shared purple sidebar
     frame.setContentPane(new SidebarShell(tabs));
