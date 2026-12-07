@@ -5,6 +5,7 @@ A Java Swing vocabulary learning application
 - Zihan Chen
 - Maria Sidorovych
 - Edvart Kjoell
+
 ---
 
 ## Project Description
@@ -34,22 +35,49 @@ As a vocabulary learner, I want to view statistics, progress trends, and persona
 ---
 ## Use Cases
 ### Use Case 1: Discover and Save Vocabulary
-Main success scenario:
-- The learner opens the vocabulary discovery screen.
-- The learner enters a word.
-- The application displays its definition and available vocabulary information.
-- The learner chooses to save the word.
-- The application adds the word to the learner's vocabulary library.
-- The application confirms that the word was saved.
+**Actor:** Vocabulary learner.  
+**Precondition:** None.  
+**Trigger:** The learner searches for a word on the Discover screen.  
+**Success outcome:** The learner sees the word's definitions, and the word is added to their vocabulary library,
+where it stays between sessions.
+
+#### Main Flow
+1.	The learner enters a word.
+2.	The system looks up the word in the online dictionary.
+3.	The system displays the word with its definitions, grouped by part of speech.
+4.	The learner chooses to save the word.
+5.	The system adds the word to the learner's vocabulary library.
+6.	The system confirms that the word was saved.
+
+#### Extensions
+- At step 1, if the learner submits an empty search, the system asks them to enter a word.
+- At step 2, if the word is not found, the system says no definition was found, and the learner can search for another word.
+- At step 2, if the dictionary can't be reached, the system says the definition couldn't be retrieved, and the learner can search again to retry.
+- At step 5, if the word is already in the library, the system tells the learner it is already saved, and the library is not changed.
+- At step 5, if the word can't be saved, the system tells the learner the word wasn't saved.
+
 
 ### Use Case 2: Flashcard Study
-Main success scenario:
-- The learner opens the flashcard study screen.
-- The application displays a vocabulary word.
-- The learner attempts to recall its meaning.
-- The learner reveals the definition.
-- The learner moves to the next flashcard.
-- The session continues until the learner finishes or exits.
+**Actor:** Vocabulary learner.  
+**Precondition:** The learner has at least 1 saved word.  
+**Trigger:** The learner opens the Flashcards screen.  
+**Success outcome:** The learner reviews their saved words one card at a time, seeing each word and then its
+definitions. The saved words are not changed.
+
+#### Main Flow
+1.	The system loads the learner's saved words and shuffles them into a deck.
+2.	The system displays the word on the current card.
+3.	The learner attempts to recall its meaning.
+4.	The learner flips the card, and the system displays the word's definitions, grouped by part of speech.
+5.	The learner moves to the next card. Steps 2 to 5 repeat.
+6.	The session continues until the learner leaves the Flashcards screen.
+
+#### Extensions
+- At step 1, if the learner has no saved words, the system tells them to save words in Discover first.
+- At step 4, the learner can flip the card again to return to the word.
+- At step 5, if the learner is on the last card, the system returns to the first card.
+- If the learner leaves and reopens the Flashcards screen, the system reloads the saved words (including any newly saved ones) and starts a new shuffled deck.
+
   
 ### Use Case 3: Vocabulary Quiz
 **Actor:** Vocabulary learner.  
@@ -76,13 +104,23 @@ and the result is saved for the learning analytics. The saved words are not chan
 
 
 ### Use Case 4: Learning Analytics & Insights
-Main success scenario:
-- The learner opens the Learning Analytics Dashboard.
-- The application retrieves saved vocabulary and completed quiz results.
-- The application calculates vocabulary totals, overall accuracy, and quiz performance over time.
-- The application displays the calculated statistics and progress visualizations.
-- The application generates an insight based on the learner's performance.
-- The learner reviews their progress and identifies areas for improvement.
+**Actor:** Vocabulary learner.  
+**Precondition:** None.  
+**Trigger:** The learner opens the Learning Analytics screen.  
+**Success outcome:** The learner sees up-to-date statistics on their vocabulary and quiz performance, along with an
+insight to guide their learning. The saved words and quiz results are not changed.
+
+#### Main Flow
+1.	The system retrieves the number of saved words and all completed quiz results.
+2.	The system calculates the vocabulary total, overall quiz accuracy, and quiz performance over time.
+3.	The system displays the calculated statistics and progress visualizations.
+4.	The system generates an insight based on the learner's performance.
+5.	The learner reviews their progress and identifies areas for improvement.
+
+#### Extensions
+- At step 1, if the learner has not completed any quizzes, the system shows the vocabulary total and suggests taking a quiz instead of showing quiz statistics.
+- At step 1, if the learner has no saved words, the system suggests saving words in Discover.
+- The system recalculates the statistics each time the learner opens the screen, so newly saved words and completed quizzes are included.
 
 ---
 ## Minimal Viable Product (MVP)
@@ -91,30 +129,38 @@ Main success scenario:
 | Maria Sidorovych| UC1 — Discover and Save Vocabulary
 | Zihan Chen | UC2 — Flashcard Study
 | Edvart Kjoell | UC3 — Vocabulary Quiz
-| Maria Sidorovych | UC4 — Adaptive Review
+| Maria Sidorovych | UC4 — Learning Analytics & Insights
+
 ---
 ## Entities
 ### Entity 1
-**Word** - Represents a word and the meaning of it 
+**Deck** - Represents a deck of flashcards (primarily a place to store words and operate them as a collection).
 
 ### Entity 2
-**Deck** - Represents a deck of flashcards (primarily a place to store words and operate them as a collection)
+**Definition Group** - Represents the definitions of a word for one part of speech.
+
 ### Entity 3
-**Quiz Result** - Represents the result from a quiz. 
-(Add additional entities as needed.)
+**Quiz Result** - Represents a completed quiz, and contains the score, number of questions, and time completed.
+
+### Entity 4
+**Quiz Question** - Represents a multiple choice question.
+
+### Entity 5
+**Word** - Represents a word and the meaning of it
+
 ---
 ## API Usage
 **API Name:** Free Dictionary API
 
 **Documentation:** [(https://dictionaryapi.dev/)]
 
-**How it is used in the program:** The application will retrieve word definitions and available supplementary vocabulary information from the Free Dictionary API. The retrieved information will allow learners to discover unfamiliar words and save them for later study. Saved vocabulary will be reusable in flashcard sessions, quizzes, and adaptive review.
+**How it is used in the program:** 
+The application will retrieve word definitions and available supplementary vocabulary information from the Free Dictionary API. The retrieved information will allow learners to discover unfamiliar words and save them for later study. Saved vocabulary will be reusable in flashcard sessions, quizzes, and adaptive review.
 
 ### Data Persistence
-The application is planned to use local JSON files to save and retrieve:
-- Saved vocabulary words
-- Quiz performance information
-- Review progress for individual words
+The app stores data in local JSON files in the `data/` folder:
+- `data/saved-vocabulary.json`: the learner's saved words and their definitions
+- `data/quiz-results.json`: completed quiz results (score, number of questions, date and time)
 
 ---
 ## Design Diagrams
