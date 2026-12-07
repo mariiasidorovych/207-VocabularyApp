@@ -5,6 +5,7 @@ A Java Swing vocabulary learning application
 - Zihan Chen
 - Maria Sidorovych
 - Edvart Kjoell
+
 ---
 
 ## Project Description
@@ -128,35 +129,44 @@ insight to guide their learning. The saved words and quiz results are not change
 | Maria Sidorovych| UC1 — Discover and Save Vocabulary
 | Zihan Chen | UC2 — Flashcard Study
 | Edvart Kjoell | UC3 — Vocabulary Quiz
-| Maria Sidorovych | UC4 — Adaptive Review
+| Maria Sidorovych | UC4 — Learning Analytics & Insights
+
 ---
 ## Entities
 ### Entity 1
-**Word** - Represents a word and the meaning of it 
+**Deck** - Represents a deck of flashcards (primarily a place to store words and operate them as a collection).
 
 ### Entity 2
-**Deck** - Represents a deck of flashcards (primarily a place to store words and operate them as a collection)
+**Definition Group** - Represents the definitions of a word for one part of speech.
+
 ### Entity 3
-**Quiz Result** - Represents the result from a quiz. 
-(Add additional entities as needed.)
+**Quiz Result** - Represents a completed quiz, and contains the score, number of questions, and time completed.
+
+### Entity 4
+**Quiz Question** - Represents a multiple choice question.
+
+### Entity 5
+**Word** - Represents a word and the meaning of it
+
 ---
 ## API Usage
 **API Name:** Free Dictionary API
 
 **Documentation:** [(https://dictionaryapi.dev/)]
 
-**How it is used in the program:** The application will retrieve word definitions and available supplementary vocabulary information from the Free Dictionary API. The retrieved information will allow learners to discover unfamiliar words and save them for later study. Saved vocabulary will be reusable in flashcard sessions, quizzes, and adaptive review.
+**How it is used in the program:** 
+The application will retrieve word definitions and available supplementary vocabulary information from the Free Dictionary API. The retrieved information will allow learners to discover unfamiliar words and save them for later study. Saved vocabulary will be reusable in flashcard sessions, quizzes, and adaptive review.
 
 ### Data Persistence
-The application is planned to use local JSON files to save and retrieve:
-- Saved vocabulary words
-- Quiz performance information
-- Review progress for individual words
+The app stores data in local JSON files in the `data/` folder:
+- `data/saved-vocabulary.json`: the learner's saved words and their definitions
+- `data/quiz-results.json`: completed quiz results (score, number of questions, date and time)
 
 ---
 ## Design Diagrams
 ### UML Class Diagram
 ### Sequence Diagrams
+
 ---
 ## How to Run
 [Instructions for running the program.]
