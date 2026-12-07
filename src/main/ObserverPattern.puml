@@ -1,0 +1,46 @@
+@startuml
+title Observer Design Pattern - Flashcards
+
+top to bottom direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam classFontSize 16
+skinparam classFontStyle bold
+skinparam classBorderColor #344054
+skinparam ArrowColor #344054
+skinparam ArrowThickness 1.5
+skinparam nodesep 35
+skinparam ranksep 50
+
+hide circle
+
+class FlashcardPresenter #FFE7CD {
+    + changeCard(outputData) : void
+}
+
+class FlashcardViewModel <<Subject>> #D9F4E4 {
+    - listeners : List<FlashcardViewModelListener>
+    + addListener(listener) : void
+    + notifyStateChanged() : void
+}
+
+interface FlashcardViewModelListener <<Observer>> #FFE0DF {
+    + stateChanged() : void
+}
+
+class FlashcardView <<Concrete Observer>> #DCEBFA {
+    + stateChanged() : void
+}
+
+FlashcardPresenter -down-> FlashcardViewModel : updates state
+FlashcardViewModel o-down-> "0..*" FlashcardViewModelListener : notifies
+FlashcardView .up.|> FlashcardViewModelListener
+
+FlashcardView ..> FlashcardViewModel : registers
+
+@enduml
