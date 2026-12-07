@@ -1,0 +1,24 @@
+@startuml
+title Open/Closed Principle (OCP) - Vocabulary Storage
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #344054
+skinparam ArrowColor #344054
+skinparam packageStyle rectangle
+
+top to bottom direction
+hide members
+hide circle
+
+interface SavedVocabularyDataAccessInterface #FFE0DF
+
+class InMemorySavedVocabularyDataAccessObject #D9F4E4
+class JsonSavedVocabularyDataAccessObject #FFE7CD
+
+SavedVocabularyDataAccessInterface <|.. InMemorySavedVocabularyDataAccessObject
+SavedVocabularyDataAccessInterface <|.. JsonSavedVocabularyDataAccessObject
+
+@enduml

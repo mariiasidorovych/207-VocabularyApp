@@ -58,7 +58,8 @@ public class QuizInteractor implements QuizInputBoundary {
         } else {
             dataAccess.saveQuizResult(new QuizResult(score, questions.size(), LocalDateTime.now()));
             presenter.presentFinalScore(
-                    new QuizOutputData(null, null, false, null, score, questions.size()));
+                    new QuizOutputData(null, null, false,
+                        null, score, questions.size()));
         }
     }
 
