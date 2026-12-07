@@ -52,14 +52,28 @@ Main success scenario:
 - The session continues until the learner finishes or exits.
   
 ### Use Case 3: Vocabulary Quiz
-Main success scenario:
-- The learner starts a vocabulary quiz.
-- The application presents a word and several possible definitions.
-- The learner selects an answer.
-- The application indicates whether the answer is correct.
-- The learner continues through the quiz.
-- The application displays the final score.
-- The application records the results for future review.
+**Actor:** Vocabulary learner.  
+**Precondition:** The learner has at least 4 saved words.  
+**Trigger:** The learner starts a vocabulary quiz.  
+**Success outcome:** The learner answers every question, sees whether each answer was correct and their final score,
+and the result is saved for the learning analytics. The saved words are not changed.
+
+#### Main Flow
+1.	The system loads the learner's saved words.
+2.	The system builds a set of multiple-choice questions, each with one word and several possible definitions, only one of which is correct.
+3.	The system presents the first question.
+4.	The learner selects an answer.
+5.	The system indicates whether the answer was correct and updates the running score.
+6.	The learner continues to the next question. Steps 3 to 6 repeat until all questions are answered.
+7.	The system displays the final score.
+8.	The system saves the quiz result (score, number of questions, and date and time).
+
+#### Extensions
+- At step 1, if the learner has fewer than 4 saved words, the system tells them to save at least 4 words before taking a quiz, and no quiz starts.
+- At step 1, if the saved words can't be loaded, the system says so and the learner can start the quiz again to retry.
+- At step 2, if the learner asks for more questions than they have saved words, the system makes one question per saved word.
+- At step 8, if the result can't be saved, the system still shows the final score and tells the learner the result wasn't recorded.
+
 
 ### Use Case 4: Learning Analytics & Insights
 Main success scenario:
