@@ -4,7 +4,9 @@ import data_access.AnalyticsDataAccessAdapter;
 import data_access.DictionaryApiDataAccessObject;
 import data_access.JsonSavedVocabularyDataAccessObject;
 import data_access.SavedVocabularyFlashcardAdapter;
+import data_access.SavedVocabularyQuizAdapter;
 import data_access.UserDataAccessObject;
+
 import interface_adaptor.flashcard.FlashcardController;
 import interface_adaptor.flashcard.FlashcardPresenter;
 import interface_adaptor.flashcard.FlashcardViewModel;
@@ -96,6 +98,8 @@ public class Main {
     VocabController vocabController =
         new VocabController(vocabInteractor);
 
+    UserDataAccessObject userDataAccessObject = new UserDataAccessObject();
+
     JTabbedPane tabs = new JTabbedPane();
 
     tabs.addTab(
@@ -113,8 +117,11 @@ public class Main {
         // UC3: Vocabulary Quiz
         QuizViewModel quizViewModel = new QuizViewModel();
         QuizPresenter quizPresenter = new QuizPresenter(quizViewModel);
-        QuizInputBoundary quizInteractor = new QuizInteractor(new UserDataAccessObject(""), // change to shared after its implemented
-                quizPresenter);
+        QuizInputBoundary quizInteractor =
+            new QuizInteractor(
+                    new SavedVocabularyQuizAdapter(savedVocabulary, userDataAccessObject),
+                    quizPresenter
+            );
         QuizController quizController = new QuizController(quizInteractor);
         QuizView quizView = new QuizView(quizController, quizViewModel);
 
@@ -138,7 +145,6 @@ public class Main {
     tabs.addTab("Flashcards", flashcardView);
 
     // UC4: Learning Analytics
-      UserDataAccessObject userDataAccessObject = new UserDataAccessObject(""); // placeholder
     AnalyticsDataAccessInterface analyticsDataAccess =
         new AnalyticsDataAccessAdapter(userDataAccessObject, savedVocabulary);
 
